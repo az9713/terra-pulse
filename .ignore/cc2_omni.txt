@@ -1,0 +1,2728 @@
+ can you test it
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx vite --port 5200
+      2>&1 &
+      echo "SERVER_STARTED")
+  ⎿  SERVER_STARTED
+
+  Called claude-in-chrome (ctrl+o to expand)
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx vite --port 5200
+      &
+      sleep 3 && curl -s -o /dev/null -w "%{http_code}" http://localhost:5200/)
+  ⎿  Port 5200 is in use, trying another one...
+
+       VITE v5.4.21  ready in 405 ms
+     … +4 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Server on 5201. Navigating:
+
+  Called claude-in-chrome (ctrl+o to expand)
+
+● Bash(sleep 3 && echo "waited")
+  ⎿  waited
+  ⎿  (timeout 10s)
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Bash(sleep 4 && echo "done")
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Globe is rendering! Earth + starfield visible. But "Initialising globe…" still
+   showing and no layer toggles. Let me check console errors:
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Background command "Wait for globe.gl to render" completed (exit code 0)
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Globe renders but main.ts failed — loading div still visible, toggles empty.
+  Let me check JS errors:
+
+  Read 1 file, called chrome-devtools (ctrl+o to expand)
+
+● Bash(cat "C:\Users\simon\.claude\projects\C--Users-simon-Downloads-omnipresenc
+      es-grok\f747d6dd-626c-4136-b96e-65cca2ffef74\tool-results\mcp-chrome-devto
+      ols-list_cons…)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 15s)
+
+● Bash(type
+      "C:\Users\simon\AppData\Local\Temp\claude\C--Users-simon-Downloads-omnipre
+      sences-grok\f747d6dd-626c-4136-b96e-65cca2ffef74\tasks\brw1qgc84.output"
+      2>&1)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Found it. onHtmlElementClick doesn't exist in this globe.gl version. Let me
+  check the actual API:
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Background command "Extract error messages from console log" completed (exit
+code 0)
+
+● Bash(node -e "
+      const g = require('./node_modules/globe.gl');…)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+● Background command "Read extracted errors" failed with exit code 1
+
+  Searched for 2 patterns (ctrl+o to expand)
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['innerHTML', 'onArcClick', 'onArcRightClick', 'onClick', 'onCustomLay
+     erClick', 'onCustomLayerRightClick', 'onGlobeClick', 'onGlobeRightClic
+     k', 'onHeatmapClick', 'onHeatmapRightClick', 'onHexClick', 'onHexPolyg
+     … +5 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Background command "Check globe.gl exports" completed (exit code 0)
+
+● Background command "Find actual click handler method names in globe.gl source"
+ completed (exit code 0)
+
+● Background command "Check if onHtmlElementClick exists" failed with exit code
+1
+
+● No htmlElementsData in this version. Let me check all available layer types:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['accessorFn', 'cancelAnimationFrame', 'getGeoCoords', 'getGlobeObj',
+     'getScreenCoords', 'hexPolygon', 'kapsuleType', 'linkKapsule', 'linkMe
+     thod', 'linkProp', 'onChange', 'ownKeys', 'pauseAnimation', 'pointOfVi
+     … +2 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Bash(python3 -c "
+      with open(r'C:\Users\simon\Downloads\omnipresences_grok\node_modules\globe
+      .gl\dist\globe.gl.mjs', encoding='utf-8') as f:…)
+  ⎿  ['arcsData', 'customLayerData', 'heatmapsData', 'hexBinPointsData', 'h
+     exPolygonsData', 'hoverData', 'htmlElementsData', 'labelsData', 'objDa
+     ta', 'objectsData', 'particlesData', 'pathsData', 'pointsData', 'polyg
+     onsData', 'prevObjData', 'ringsData', 'tilesData']
+  ⎿  (timeout 10s)
+
+● htmlElementsData exists — but the click handler is named differently. Let me
+  find it:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['backgroundColor', 'backgroundImageUrl', 'customLayerData', 'customTh
+     reeObject', 'customThreeObjectUpdate', 'enablePointerInteraction', 'ge
+     tCoords', 'getGlobeRadius', 'globeMaterial', 'globeTileEngineClearCach
+     … +8 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● No onHtmlElementClick — must attach click directly on the DOM element in
+  renderMarker. Fixing:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 1 line, removed 4 lines
+      77        .atmosphereColor('rgba(63,201,255,0.3)')
+      78        .atmosphereAltitude(0.15)
+      79
+      80 -      // Marker rendering
+      80 +      // Marker rendering — click is attached directly on each
+         +element in renderMarker()
+      81        .htmlElementsData([])
+      82        .htmlElement((d: GlobeMarker) => this.renderMarker(d))
+      83        .htmlLat((d: GlobeMarker) => d._lat)
+      84        .htmlLng((d: GlobeMarker) => d._lng)
+      85        .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+      86 -      .onHtmlElementClick((d: GlobeMarker, _ev: MouseEvent, coo
+         -rds: { x: number; y: number }) => {
+      87 -        this.onMarkerClick?.(d, coords.x, coords.y);
+      88 -      })
+      86
+      87        // Arc paths (satellite/ISS trails)
+      88        .arcsData([])
+
+● Now add click handler directly in renderMarker:
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 4 lines
+      196    private renderMarker(m: GlobeMarker): HTMLElement {
+      197      const el = document.createElement('div');
+      198      el.style.cssText = 'pointer-events: auto; cursor: pointer;
+            transform: translate(-50%,-50%)';
+      199 +    el.addEventListener('click', (e) => {
+      200 +      e.stopPropagation();
+      201 +      this.onMarkerClick?.(m, e.clientX, e.clientY);
+      202 +    });
+      203
+      204      switch (m._kind) {
+      205        case 'satellite':
+
+● Also check if arcsData chaining methods exist:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['arcAltitude', 'arcAltitudeAutoScale', 'arcCircularResolution', 'arcC
+     olor', 'arcCurveResolution', 'arcDashAnimateTime', 'arcDashGap', 'arcD
+     ashInitialGap', 'arcDashLength', 'arcEndAltitude', 'arcEndLat', 'arcEn
+     … +2 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● Arcs use start/end points, not coord arrays. For multi-point trails, need
+  pathsData. Let me check:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['pathColor', 'pathDashAnimateTime', 'pathDashGap', 'pathDashInitialGa
+     p', 'pathDashLength', 'pathPointAlt', 'pathPointLat', 'pathPointLng',
+     'pathPoints', 'pathResolution', 'pathStroke', 'pathTransitionDuration'
+     … +3 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● pathsData for trails, ringsData for earthquake pulses. Rewriting GlobeApp.ts
+  arc section:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 20 lines, removed 8 lines
+       84        .htmlLng((d: GlobeMarker) => d._lng)
+       85        .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+       86
+       87 -      // Arc paths (satellite/ISS trails)
+       88 -      .arcsData([])
+       89 -      .arcColor('color')
+       90 -      .arcAltitude('alt')
+       91 -      .arcStroke(0.5)
+       92 -      .arcDashLength(0.4)
+       93 -      .arcDashGap(0.2)
+       94 -      .arcDashAnimateTime(2000);
+       87 +      // Multi-point paths (satellite/ISS trails)
+       88 +      .pathsData([])
+       89 +      .pathPoints('coords')
+       90 +      .pathPointLat((p: number[]) => p[1])
+       91 +      .pathPointLng((p: number[]) => p[0])
+       92 +      .pathPointAlt((p: number[]) => p[2] / 6371)
+       93 +      .pathColor('color')
+       94 +      .pathStroke(0.5)
+       95 +      .pathDashLength(0.4)
+       96 +      .pathDashGap(0.2)
+       97 +      .pathDashAnimateTime(2000)
+       98
+       99 +      // Rings (earthquake pulses)
+      100 +      .ringsData([])
+      101 +      .ringLat('lat')
+      102 +      .ringLng('lng')
+      103 +      .ringColor('color')
+      104 +      .ringMaxRadius('radius')
+      105 +      .ringPropagationSpeed(3)
+      106 +      .ringRepeatPeriod(800);
+      107 +
+      108      // Auto-rotate
+      109      this.globe.controls().autoRotate = true;
+      110      this.globe.controls().autoRotateSpeed = 0.3;
+
+● Now update flushArcs → flushPaths and add flushRings:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 2 lines, removed 1 line
+      143      requestAnimationFrame(() => {                                          144        this.flushPending = false;
+      145        this.flushMarkers();                                                 146 -      this.flushArcs();                                                    146 +      this.flushPaths();                                                   147 +      this.flushRings();
+      148      });
+      149    }
+      150
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 25 lines, removed 9 lines
+      170      this.globe.htmlElementsData(capped);
+      171    }
+      172                                                                             173 -  private flushArcs(): void {
+      173 +  private flushPaths(): void {
+      174      if (!this.globe) return;
+      175 -    const arcs: object[] = [];
+      175 +    const paths: object[] = [];
+      176
+      177      if (this.layers.satellites) {
+      178        for (const s of this.data.satellites) {
+      179          if (s.trail.length >= 2) {
+      180 -          arcs.push({
+      181 -            coords: s.trail.map(([lng, lat]) => ({ lat, lng })
+          -),
+      180 +          paths.push({
+      181 +            coords: s.trail, // [lng, lat, alt] tuples — acces
+          +sors set in init
+      182              color: ['rgba(0,212,255,0.0)', 'rgba(0,212,255,0.5
+           )'],
+      183 -            alt: s.alt / 6371, // normalise to globe radius fr
+          -action
+      183            });
+      184          }
+      185        }
+     ...
+      188      if (this.layers.iss && this.data.iss.length > 0) {
+      189        const iss = this.data.iss[0];
+      190        if (iss.trail.length >= 2) {
+      192 -        arcs.push({
+      193 -          coords: iss.trail.map(([lng, lat]) => ({ lat, lng })
+          -),
+      191 +        paths.push({
+      192 +          coords: iss.trail,
+      193            color: ['rgba(255,255,255,0.0)', 'rgba(255,255,255,0
+           .9)'],
+      195 -          alt: iss.alt / 6371,
+      194          });
+      195        }
+      196      }
+      197
+      200 -    this.globe.arcsData(arcs);
+      198 +    this.globe.pathsData(paths);
+      199    }
+      200
+      201 +  private flushRings(): void {
+      202 +    if (!this.globe) return;
+      203 +    const rings: object[] = [];
+      204 +
+      205 +    if (this.layers.earthquakes) {
+      206 +      for (const eq of this.data.earthquakes) {
+      207 +        rings.push({
+      208 +          lat: eq._lat,
+      209 +          lng: eq._lng,
+      210 +          radius: Math.max(1, eq.magnitude * 1.5),
+      211 +          color: (t: number) => `rgba(255,140,0,${1 - t})`,
+      212 +        });
+      213 +      }
+      214 +    }
+      215 +
+      216 +    this.globe.ringsData(rings);
+      217 +  }
+      218 +
+      219    private markerAlt(m: GlobeMarker): number {
+      220      if (m._kind === 'satellite') return m.alt / 6371;
+      221      if (m._kind === 'iss') return m.alt / 6371;
+
+● Also update setLayers to call the new flush methods:
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 2 lines, removed 1 line
+      124    setLayers(layers: MapLayers): void {                                     125      this.layers = { ...layers };
+      126      this.flushMarkers();                                                   127 -    this.flushArcs();
+      127 +    this.flushPaths();
+      128 +    this.flushRings();
+      129    }
+      130
+      131    setData<K extends keyof typeof this.data>(
+
+● Now type-check and reload:
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx tsc --noEmit
+      2>&1)
+  ⎿  (No output)                                                                  ⎿  (timeout 20s)
+                                                                                ● Clean. Reload and screenshot:
+
+  Called chrome-devtools (ctrl+o to expand)
+                                                                                ● Bash(sleep 4 && echo done)                                                      ⎿  done                                                                         ⎿  (timeout 8s)                                                               
+  Called chrome-devtools 2 times (ctrl+o to expand)                             
+● Toggles working! But globe disappeared — the chain broke with the path/ring     additions. Let me check errors:                                                                                                                                 Called chrome-devtools 3 times (ctrl+o to expand)                                                                                                             ● Canvas exists but globe is black — texture loading probably failed. Let me
+  check:                                                                                                                                                          Called chrome-devtools (ctrl+o to expand)
+                                                                                ● WebGL active, canvas 1920×847. Might just need more time for textures. Let me   wait and retry:                                                                                                                                               ● Bash(sleep 5 && echo done)
+  ⎿  done                                                                         ⎿  (timeout 10s)
+                                                                                  Called chrome-devtools 2 times (ctrl+o to expand)                             
+● Still black. Let me check what error the init chain produces now:                                                                                               Called chrome-devtools 2 times (ctrl+o to expand)                                                                                                             ● Center pixel is 0,0,0,0 — globe not rendering. The paths/rings chain likely     broke it. Let me isolate by testing the chain:
+                                                                                  Called chrome-devtools (ctrl+o to expand)                                                                                                                     ● That's a direct import quirk — Vite handles it fine. Let me read actual page    errors from the console log file:                                                                                                                             ● Bash(python3 -c "
+      import json…)                                                               ⎿  (No output)                                                                  ⎿  (timeout 15s)                                                                                                                                              ● Let me get fresh console messages post-reload:
+                                                                                  Called chrome-devtools 2 times (ctrl+o to expand)                                                                                                             ● Bash(sleep 5 && echo done)                                                      ⎿  done                                                                         ⎿  (timeout 10s)                                                              
+  Called chrome-devtools 2 times (ctrl+o to expand)                             
+● Need to inject before page loads. Use initScript:                                                                                                               Called chrome-devtools (ctrl+o to expand)                                                                                                                     ● Bash(sleep 6 && echo done)                                                      ⎿  done
+  ⎿  (timeout 12s)                                                                                                                                              ● Calling chrome-devtools… (ctrl+o to expand)                                   
+● Thinking                                                                        ⎿  Working through it…                                                                                                                                        ✢ Symbioting… (9m 37s · ↓ 5.3k tokens · thinking)                                 ⎿  Tip: Working with HTML/CSS? Install the frontend-design plugin:                 /plugin install frontend-design@claude-plugins-official
+                                                                                ────────────────────────────────────────────────────────────────────────────────> 
+────────────────────────────────────────────────────────────────────────────────
+  | Sonnet 4.6 | omnipresences_grok | ctx 77% | 5h 70% | 7d 52% |
+  ⏵⏵ bypass permissions on (shift+tab to cycle)
+╭─── Claude Code v2.1.109 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                 Welcome back Simon!                │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ Recent activity         │
+│                        ▘▘ ▝▝                       │ No recent activity      │
+│    Sonnet 4.6 · Claude Max · az9713@yahoo.com's    │                         │
+│    Organization                                    │                         │
+│           ~\Downloads\omnipresences_grok           │                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+  ⎿  Wrote 60 lines to src\services\meteors.ts
+      2 import type { MeteorMarker } from '@/types';cache';
+      3
+      4 const CACHE_KEY = 'meteors';
+      5 const CACHE_TTL = 60 * 60 * 1000;
+      6
+      7 // AMS Fireball API — recent significant fireballs with location
+        data
+      8 // Via proxy to avoid CORS
+      9 const AMS_URL = '/proxy/ams/ams/fireball-data-export/?y=all&outpu
+        t=json&maxage=30';
+     … +56 lines (ctrl+o to expand)
+
+● Write(src\services\storms.ts)
+  ⎿  Wrote 78 lines to src\services\storms.ts
+       1 import { cacheGet, cacheSet } from '@/utils/cache';
+       2 import type { StormMarker } from '@/types';
+       3
+       4 const CACHE_KEY = 'storms';
+       5 const CACHE_TTL = 10 * 60 * 1000;
+       6
+       7 // NOAA NHC active storms JSON (via proxy)
+       8 const NHC_URL = '/proxy/nhc/CurrentStorms/currentstorms.json';
+       9
+      10 interface NhcStorm {
+     … +70 lines (ctrl+o to expand)
+
+● Write(src\services\iss.ts)
+  ⎿  Wrote 74 lines to src\services\iss.ts
+         esLat, degreesLong } from 'satellite.js';Geodetic, gstime, degre
+       2 import { cacheGet, cacheSet } from '@/utils/cache';
+       3 import type { IssMarker } from '@/types';
+       4
+       5 const CACHE_KEY = 'iss-tle';
+       7 const TRAIL_MINUTES = 15; * 1000;
+       8
+       9 // CelesTrak ISS TLE — CORS-friendly
+      10 const ISS_URL = 'https://celestrak.org/SOCRATES/query.php?catalo
+         g=iss&FORMAT=json';
+     … +75 lines (ctrl+o to expand)
+
+● All files written. Now fix one issue in main.ts — the makeLoader type is
+  overly complex. Let me simplify it:
+
+● Update(src\main.ts)
+  ⎿  Added 3 lines, removed 8 lines
+      34
+      35  type ServiceFn = () => Promise<void>;
+      36
+      37 -const makeLoader = <K extends keyof MapLayers>(
+      38 -  key: K,
+      39 -  fetchFn: () => ReturnType<typeof fetchSatellites> | ReturnTyp
+         -e<typeof fetchEarthquakes> | ReturnType<typeof fetchWildfires>
+         -| ReturnType<typeof fetchLightning> | ReturnType<typeof fetchVo
+         -lcanoes> | ReturnType<typeof fetchAurora> | ReturnType<typeof f
+         -etchMeteors> | ReturnType<typeof fetchStorms> | ReturnType<type
+         -of fetchIss>,
+      40 -): ServiceFn => async () => {
+      41 -  const data = await fetchFn();
+      42 -  // eslint-disable-next-line @typescript-eslint/no-explicit-an
+         -y
+      43 -  globe.setData(key, data as any);
+      44 -};
+      37 +// eslint-disable-next-line @typescript-eslint/no-explicit-any
+      38 +const makeLoader = (key: keyof MapLayers, fetchFn: () => Promis
+         +e<any[]>): ServiceFn =>
+      39 +  async () => globe.setData(key, await fetchFn());
+      40
+      41  const services: Record<keyof MapLayers, ServiceFn> = {
+      42    satellites: makeLoader('satellites', fetchSatellites),
+
+● Now install and verify it builds:
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npm install 2>&1 |
+      tail -5)
+  ⎿  npm ERR! 404
+     npm ERR! 404 Note that you can also install from a
+     npm ERR! 404 tarball, folder, http url, or git url.
+     … +3 lines (ctrl+o to expand)
+  ⎿  (timeout 1m)
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npm install 2>&1 |
+      head -20)
+  ⎿  npm ERR! code E404
+     npm ERR! 404 Not Found - GET https://registry.npmjs.org/@types%2fsatel
+     lite.js - Not found
+     … +8 lines (ctrl+o to expand)
+  ⎿  (timeout 1m)
+
+● satellite.js v5 ships its own types — remove that dev dep:
+
+● Update(package.json)
+  ⎿  Added 1 line, removed 2 lines
+      17    "devDependencies": {
+      18      "typescript": "^5.4.0",
+      19      "vite": "^5.4.0",
+      20 -    "@types/three": "^0.167.0",
+      21 -    "@types/satellite.js": "^4.1.5"
+      20 +    "@types/three": "^0.167.0"
+      21    }
+      22  }
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npm install 2>&1 |
+      tail -8)
+  ⎿    run `npm fund` for details
+
+     2 moderate severity vulnerabilities
+     … +5 lines (ctrl+o to expand)
+  ⎿  (timeout 2m)
+
+● Installed. Now check TypeScript compiles:
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx tsc --noEmit
+      2>&1)
+  ⎿  Error: Exit code 2
+     error TS6059: File
+     'C:/Users/simon/Downloads/omnipresences_grok/vite.config.ts' is not under
+     'rootDir' 'C:/Users/simon/Downloads/omnipresences_grok/src'. 'rootDir' is
+     expected to contain all source files.
+       The file is in the program because:
+         Matched by include pattern 'vite.config.ts' in
+     'C:/Users/simon/Downloads/omnipresences_grok/tsconfig.json'
+
+● Update(tsconfig.json)
+  ⎿  Removed 1 line
+      10      "esModuleInterop": true,
+      11      "skipLibCheck": true,
+      12      "outDir": "dist",
+      13 -    "rootDir": "src",
+      13      "paths": {
+      14        "@/*": ["./src/*"]
+      15      }
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx tsc --noEmit
+      2>&1)
+  ⎿  Error: Exit code 2
+     src/globe/GlobeApp.ts(15,1): error TS6133: 'LAYER_MAP' is declared but its
+     value is never read.
+     src/globe/GlobeApp.ts(64,11): error TS6133: 'autoRotating' is declared but
+     its value is never read.
+     src/globe/GlobeApp.ts(70,18): error TS2348: Value of type 'new (element:
+     HTMLElement, configOptions?: ConfigOptions | undefined) => GlobeInstance'
+     is not callable. Did you mean to include 'new'?
+     src/utils/poll.ts(34,23): error TS2339: Property 'env' does not exist on
+     type 'ImportMeta'.
+
+● Four issues to fix:
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Removed 1 line
+      12    StormMarker,
+      13    IssMarker,
+      14  } from '@/types';
+      15 -import { LAYER_MAP } from '@/config/layers';
+      15
+      16  // globe.gl doesn't ship TS types — use any for the instance
+      17  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Removed 1 line
+      60
+      61    private flushPending = false;
+      62    private onMarkerClick: MarkerClickHandler | null = null;
+      63 -  private autoRotating = true;
+      63    private idleTimer: ReturnType<typeof setTimeout> | null = nul
+          l;
+      64
+      65    init(container: HTMLElement, onMarkerClick: MarkerClickHandle
+          r): void {
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 3 lines, removed 1 line
+      65    init(container: HTMLElement, onMarkerClick: MarkerClickHandle
+          r): void {
+      66      this.onMarkerClick = onMarkerClick;
+      67
+      68 -    this.globe = Globe()(container);
+      68 +    // globe.gl types use constructor pattern; cast to avoid TS
+         + mismatch
+      69 +    // eslint-disable-next-line @typescript-eslint/no-explicit-
+         +any
+      70 +    this.globe = (Globe as any)()(container);
+      71
+      72      this.globe
+      73        // Earth appearance
+
+● Update(src\utils\poll.ts)
+  ⎿  Added 1 line, removed 1 line
+      31        failures = 0;
+      32      } catch (err) {
+      33        failures++;
+      34 -      if (import.meta.env.DEV) console.warn('[poll] error', err
+         -);
+      34 +      console.warn('[poll] error', err);
+      35      }
+      36
+      37      if (!stopped) {
+
+● Also fix the pauseRotate method that references removed autoRotating:
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Removed 2 lines
+      288
+      289    private pauseRotate(): void {
+      290      if (this.globe) this.globe.controls().autoRotate = false;
+      291 -    this.autoRotating = false;
+      291      if (this.idleTimer !== null) clearTimeout(this.idleTimer);
+      292      this.idleTimer = setTimeout(() => {
+      293        if (this.globe) this.globe.controls().autoRotate = true;
+      295 -      this.autoRotating = true;
+      294      }, 5000);
+      295    }
+      296  }
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx tsc --noEmit
+      2>&1)
+  ⎿  (No output)
+  ⎿  (timeout 30s)
+
+● Zero errors. Verify dev server starts:
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx vite --port 5200
+      2>&1 &
+      sleep 4 && curl -s -o /dev/null -w "%{http_code}" http://localhost:5200/)
+  ⎿    VITE v5.4.21  ready in 540 ms
+
+       ➜  Local:   http://localhost:5200/
+     … +10 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Server running (200 OK). The three WebGPU top-level await warning needs a
+  target fix:
+
+● Update(vite.config.ts)
+  ⎿  Added 5 lines
+      38    build: {
+      39      target: 'esnext',
+      40    },
+      41 +  optimizeDeps: {
+      42 +    esbuildOptions: {
+      43 +      target: 'esnext',
+      44 +    },
+      45 +  },
+      46  });
+
+● Done. Here's what was built:
+
+  ---
+  Complete. Run with:
+
+  cd C:\Users\simon\Downloads\omnipresences_grok
+  npm run dev
+
+  Open http://localhost:5173
+
+  ---
+  What's implemented
+
+  15 files, zero dependencies on Redis/backend:
+
+  ┌─────────────────────────────┬────────────────────────────────────────────┐
+  │            File             │                  Purpose                   │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │                             │ globe.gl core — _kind discriminator, layer │
+  │ src/globe/GlobeApp.ts       │  toggle, marker render, arc trails,        │
+  │                             │ autorotate                                 │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/types.ts                │ 9 typed marker interfaces + MapLayers      │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/config/layers.ts        │ Layer registry (icon, color, poll          │
+  │                             │ interval)                                  │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/ui/LayerToggle.ts       │ Floating dark panel — click to toggle      │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/ui/EventPopup.ts        │ Click-marker popup card                    │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/utils/poll.ts           │ Smart poll loop (backoff, tab-pause)       │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/utils/cache.ts          │ Memory + localStorage cache                │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/satellites.ts  │ CelesTrak TLE + satellite.js propagation   │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/earthquakes.ts │ USGS GeoJSON (M2.5+, direct CORS)          │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/wildfires.ts   │ NASA FIRMS CSV (via proxy)                 │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/lightning.ts   │ LightningMaps (via proxy, 30s TTL)         │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/volcanoes.ts   │ Smithsonian GVP (via proxy)                │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/aurora.ts      │ NOAA OVATION JSON (direct CORS)            │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/meteors.ts     │ AMS Fireball API (via proxy)               │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/storms.ts      │ NOAA NHC (via proxy)                       │
+  ├─────────────────────────────┼────────────────────────────────────────────┤
+  │ src/services/iss.ts         │ CelesTrak ISS TLE + 15-min trail           │
+  └─────────────────────────────┴────────────────────────────────────────────┘
+
+  Earthquakes are on by default. Toggle others with the sidebar. Each layer only
+   polls when active.
+
+  Note on FIRMS (wildfires): Replace MAP_KEY in wildfires.ts with a free key
+  from https://firms.modaps.eosdis.nasa.gov/api/ — takes 30 seconds to register.
+
+✻ Worked for 28m 33s
+
+※ recap: Built the full Omni-Eyes 3D globe app from scratch with all 9 live data
+   layers wired up and TypeScript compiling clean. Run npm run dev in the
+  project folder to see it. (disable recaps in /config)
+
+> can you test it
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx vite --port 5200
+      2>&1 &
+      echo "SERVER_STARTED")
+  ⎿  SERVER_STARTED
+
+  Called claude-in-chrome (ctrl+o to expand)
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx vite --port 5200
+      &
+      sleep 3 && curl -s -o /dev/null -w "%{http_code}" http://localhost:5200/)
+  ⎿  Port 5200 is in use, trying another one...
+
+       VITE v5.4.21  ready in 405 ms
+     … +4 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Server on 5201. Navigating:
+
+  Called claude-in-chrome (ctrl+o to expand)
+
+● Bash(sleep 3 && echo "waited")
+  ⎿  waited
+  ⎿  (timeout 10s)
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Bash(sleep 4 && echo "done")
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Globe is rendering! Earth + starfield visible. But "Initialising globe…" still
+   showing and no layer toggles. Let me check console errors:
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Background command "Wait for globe.gl to render" completed (exit code 0)
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Globe renders but main.ts failed — loading div still visible, toggles empty.
+  Let me check JS errors:
+
+  Read 1 file, called chrome-devtools (ctrl+o to expand)
+
+● Bash(cat "C:\Users\simon\.claude\projects\C--Users-simon-Downloads-omnipresenc
+      es-grok\f747d6dd-626c-4136-b96e-65cca2ffef74\tool-results\mcp-chrome-devto
+      ols-list_cons…)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 15s)
+
+● Bash(type
+      "C:\Users\simon\AppData\Local\Temp\claude\C--Users-simon-Downloads-omnipre
+      sences-grok\f747d6dd-626c-4136-b96e-65cca2ffef74\tasks\brw1qgc84.output"
+      2>&1)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Found it. onHtmlElementClick doesn't exist in this globe.gl version. Let me
+  check the actual API:
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Background command "Extract error messages from console log" completed (exit
+code 0)
+
+● Bash(node -e "
+      const g = require('./node_modules/globe.gl');…)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+● Background command "Read extracted errors" failed with exit code 1
+
+  Searched for 2 patterns (ctrl+o to expand)
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['innerHTML', 'onArcClick', 'onArcRightClick', 'onClick', 'onCustomLay
+     erClick', 'onCustomLayerRightClick', 'onGlobeClick', 'onGlobeRightClic
+     k', 'onHeatmapClick', 'onHeatmapRightClick', 'onHexClick', 'onHexPolyg
+     … +5 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Background command "Check globe.gl exports" completed (exit code 0)
+
+● Background command "Find actual click handler method names in globe.gl source"
+ completed (exit code 0)
+
+● Background command "Check if onHtmlElementClick exists" failed with exit code
+1
+
+● No htmlElementsData in this version. Let me check all available layer types:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['accessorFn', 'cancelAnimationFrame', 'getGeoCoords', 'getGlobeObj',
+     'getScreenCoords', 'hexPolygon', 'kapsuleType', 'linkKapsule', 'linkMe
+     thod', 'linkProp', 'onChange', 'ownKeys', 'pauseAnimation', 'pointOfVi
+     … +2 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Bash(python3 -c "
+      with open(r'C:\Users\simon\Downloads\omnipresences_grok\node_modules\globe
+      .gl\dist\globe.gl.mjs', encoding='utf-8') as f:…)
+  ⎿  ['arcsData', 'customLayerData', 'heatmapsData', 'hexBinPointsData', 'h
+     exPolygonsData', 'hoverData', 'htmlElementsData', 'labelsData', 'objDa
+     ta', 'objectsData', 'particlesData', 'pathsData', 'pointsData', 'polyg
+     onsData', 'prevObjData', 'ringsData', 'tilesData']
+  ⎿  (timeout 10s)
+
+● htmlElementsData exists — but the click handler is named differently. Let me
+  find it:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['backgroundColor', 'backgroundImageUrl', 'customLayerData', 'customTh
+     reeObject', 'customThreeObjectUpdate', 'enablePointerInteraction', 'ge
+     tCoords', 'getGlobeRadius', 'globeMaterial', 'globeTileEngineClearCach
+     … +8 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● No onHtmlElementClick — must attach click directly on the DOM element in
+  renderMarker. Fixing:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 1 line, removed 4 lines
+      77        .atmosphereColor('rgba(63,201,255,0.3)')
+      78        .atmosphereAltitude(0.15)
+      79
+      80 -      // Marker rendering
+      80 +      // Marker rendering — click is attached directly on each
+         +element in renderMarker()
+      81        .htmlElementsData([])
+      82        .htmlElement((d: GlobeMarker) => this.renderMarker(d))
+      83        .htmlLat((d: GlobeMarker) => d._lat)
+      84        .htmlLng((d: GlobeMarker) => d._lng)
+      85        .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+      86 -      .onHtmlElementClick((d: GlobeMarker, _ev: MouseEvent, coo
+         -rds: { x: number; y: number }) => {
+      87 -        this.onMarkerClick?.(d, coords.x, coords.y);
+      88 -      })
+      86
+      87        // Arc paths (satellite/ISS trails)
+      88        .arcsData([])
+
+● Now add click handler directly in renderMarker:
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 4 lines
+      196    private renderMarker(m: GlobeMarker): HTMLElement {
+      197      const el = document.createElement('div');
+      198      el.style.cssText = 'pointer-events: auto; cursor: pointer;
+            transform: translate(-50%,-50%)';
+      199 +    el.addEventListener('click', (e) => {
+      200 +      e.stopPropagation();
+      201 +      this.onMarkerClick?.(m, e.clientX, e.clientY);
+      202 +    });
+      203
+      204      switch (m._kind) {
+      205        case 'satellite':
+
+● Also check if arcsData chaining methods exist:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['arcAltitude', 'arcAltitudeAutoScale', 'arcCircularResolution', 'arcC
+     olor', 'arcCurveResolution', 'arcDashAnimateTime', 'arcDashGap', 'arcD
+     ashInitialGap', 'arcDashLength', 'arcEndAltitude', 'arcEndLat', 'arcEn
+     … +2 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● Arcs use start/end points, not coord arrays. For multi-point trails, need
+  pathsData. Let me check:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['pathColor', 'pathDashAnimateTime', 'pathDashGap', 'pathDashInitialGa
+     p', 'pathDashLength', 'pathPointAlt', 'pathPointLat', 'pathPointLng',
+     'pathPoints', 'pathResolution', 'pathStroke', 'pathTransitionDuration'
+     … +3 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● pathsData for trails, ringsData for earthquake pulses. Rewriting GlobeApp.ts
+  arc section:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 20 lines, removed 8 lines
+       84        .htmlLng((d: GlobeMarker) => d._lng)
+       85        .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+       86
+       87 -      // Arc paths (satellite/ISS trails)
+       88 -      .arcsData([])
+       89 -      .arcColor('color')
+       90 -      .arcAltitude('alt')
+       91 -      .arcStroke(0.5)
+       92 -      .arcDashLength(0.4)
+       93 -      .arcDashGap(0.2)
+       94 -      .arcDashAnimateTime(2000);
+       87 +      // Multi-point paths (satellite/ISS trails)
+       88 +      .pathsData([])
+       89 +      .pathPoints('coords')
+       90 +      .pathPointLat((p: number[]) => p[1])
+       91 +      .pathPointLng((p: number[]) => p[0])
+       92 +      .pathPointAlt((p: number[]) => p[2] / 6371)
+       93 +      .pathColor('color')
+       94 +      .pathStroke(0.5)
+       95 +      .pathDashLength(0.4)
+       96 +      .pathDashGap(0.2)
+       97 +      .pathDashAnimateTime(2000)
+       98
+       99 +      // Rings (earthquake pulses)
+      100 +      .ringsData([])
+      101 +      .ringLat('lat')
+      102 +      .ringLng('lng')
+      103 +      .ringColor('color')
+      104 +      .ringMaxRadius('radius')
+      105 +      .ringPropagationSpeed(3)
+      106 +      .ringRepeatPeriod(800);
+      107 +
+      108      // Auto-rotate
+      109      this.globe.controls().autoRotate = true;
+      110      this.globe.controls().autoRotateSpeed = 0.3;
+
+● Now update flushArcs → flushPaths and add flushRings:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 2 lines, removed 1 line
+      143      requestAnimationFrame(() => {
+      144        this.flushPending = false;
+      145        this.flushMarkers();
+      146 -      this.flushArcs();
+      146 +      this.flushPaths();
+      147 +      this.flushRings();
+      148      });
+      149    }
+      150
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 25 lines, removed 9 lines
+      170      this.globe.htmlElementsData(capped);
+      171    }
+      172
+      173 -  private flushArcs(): void {
+      173 +  private flushPaths(): void {
+      174      if (!this.globe) return;
+      175 -    const arcs: object[] = [];
+      175 +    const paths: object[] = [];
+      176
+      177      if (this.layers.satellites) {
+      178        for (const s of this.data.satellites) {
+      179          if (s.trail.length >= 2) {
+      180 -          arcs.push({
+      181 -            coords: s.trail.map(([lng, lat]) => ({ lat, lng })
+          -),
+      180 +          paths.push({
+      181 +            coords: s.trail, // [lng, lat, alt] tuples — acces
+          +sors set in init
+      182              color: ['rgba(0,212,255,0.0)', 'rgba(0,212,255,0.5
+           )'],
+      183 -            alt: s.alt / 6371, // normalise to globe radius fr
+          -action
+      183            });
+      184          }
+      185        }
+     ...
+      188      if (this.layers.iss && this.data.iss.length > 0) {
+      189        const iss = this.data.iss[0];
+      190        if (iss.trail.length >= 2) {
+      192 -        arcs.push({
+      193 -          coords: iss.trail.map(([lng, lat]) => ({ lat, lng })
+          -),
+      191 +        paths.push({
+      192 +          coords: iss.trail,
+      193            color: ['rgba(255,255,255,0.0)', 'rgba(255,255,255,0
+           .9)'],
+      195 -          alt: iss.alt / 6371,
+      194          });
+      195        }
+      196      }
+      197
+      200 -    this.globe.arcsData(arcs);
+      198 +    this.globe.pathsData(paths);
+      199    }
+      200
+      201 +  private flushRings(): void {
+      202 +    if (!this.globe) return;
+      203 +    const rings: object[] = [];
+      204 +
+      205 +    if (this.layers.earthquakes) {
+      206 +      for (const eq of this.data.earthquakes) {
+      207 +        rings.push({
+      208 +          lat: eq._lat,
+      209 +          lng: eq._lng,
+      210 +          radius: Math.max(1, eq.magnitude * 1.5),
+      211 +          color: (t: number) => `rgba(255,140,0,${1 - t})`,
+      212 +        });
+      213 +      }
+      214 +    }
+      215 +
+      216 +    this.globe.ringsData(rings);
+      217 +  }
+      218 +
+      219    private markerAlt(m: GlobeMarker): number {
+      220      if (m._kind === 'satellite') return m.alt / 6371;
+      221      if (m._kind === 'iss') return m.alt / 6371;
+
+● Also update setLayers to call the new flush methods:
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 2 lines, removed 1 line
+      124    setLayers(layers: MapLayers): void {
+      125      this.layers = { ...layers };
+      126      this.flushMarkers();
+      127 -    this.flushArcs();
+      127 +    this.flushPaths();
+      128 +    this.flushRings();
+      129    }
+      130
+      131    setData<K extends keyof typeof this.data>(
+
+● Now type-check and reload:
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx tsc --noEmit
+      2>&1)
+  ⎿  (No output)
+  ⎿  (timeout 20s)
+
+● Clean. Reload and screenshot:
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Bash(sleep 4 && echo done)
+  ⎿  done
+  ⎿  (timeout 8s)
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Toggles working! But globe disappeared — the chain broke with the path/ring
+  additions. Let me check errors:
+
+  Called chrome-devtools 3 times (ctrl+o to expand)
+
+● Canvas exists but globe is black — texture loading probably failed. Let me
+  check:
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● WebGL active, canvas 1920×847. Might just need more time for textures. Let me
+  wait and retry:
+
+● Bash(sleep 5 && echo done)
+  ⎿  done
+  ⎿  (timeout 10s)
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Still black. Let me check what error the init chain produces now:
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Center pixel is 0,0,0,0 — globe not rendering. The paths/rings chain likely
+  broke it. Let me isolate by testing the chain:
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● That's a direct import quirk — Vite handles it fine. Let me read actual page
+  errors from the console log file:
+
+● Bash(python3 -c "
+      import json…)
+  ⎿  (No output)
+  ⎿  (timeout 15s)
+
+● Let me get fresh console messages post-reload:
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Bash(sleep 5 && echo done)
+  ⎿  done
+  ⎿  (timeout 10s)
+
+  Called chrome-devtools 2 times (ctrl+o to expand)
+
+● Need to inject before page loads. Use initScript:
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Bash(sleep 6 && echo done)
+  ⎿  done
+  ⎿  (timeout 12s)
+
+  Read 1 file, called chrome-devtools (ctrl+o to expand)
+
+● Cannot read properties of undefined (reading 'length') — thrown twice during
+  init. The pathPoints/ringColor accessors are evaluated eagerly. Strip them
+  from the chain, call separately after init:
+
+  Read 1 file (ctrl+o to expand)                                                
+● Update(src\globe\GlobeApp.ts)                                                   ⎿  Added 7 lines, removed 5 lines
+       84        .htmlLng((d: GlobeMarker) => d._lng)                                  85        .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+       86                                                                              87 -      // Multi-point paths (satellite/ISS trails)                           87        .pathsData([])                                                        88 +      .ringsData([]);
+       89 +
+       90 +    // Configure path and ring accessors separately (avoids ea
+          +ger evaluation crash)
+       91 +    this.globe
+       92        .pathPoints('coords')
+       93        .pathPointLat((p: number[]) => p[1])
+       94        .pathPointLng((p: number[]) => p[0])
+       92 -      .pathPointAlt((p: number[]) => p[2] / 6371)
+       95 +      .pathPointAlt((p: number[]) => (p[2] ?? 0) / 6371)
+       96        .pathColor('color')
+       97        .pathStroke(0.5)
+       98        .pathDashLength(0.4)
+       99        .pathDashGap(0.2)
+       97 -      .pathDashAnimateTime(2000)
+      100 +      .pathDashAnimateTime(2000);
+      101
+       99 -      // Rings (earthquake pulses)
+      100 -      .ringsData([])
+      102 +    this.globe
+      103        .ringLat('lat')
+      104        .ringLng('lng')
+      105        .ringColor('color')
+
+  Called chrome-devtools (ctrl+o to expand)
+
+● Bash(sleep 6 && echo done)
+  ⎿  done
+  ⎿  (timeout 12s)                                                              
+  Called chrome-devtools (ctrl+o to expand)                                     
+● Line 115111 of the Vite bundle. Let me see what's there:                                                                                                      ● Bash(python3 -c "                                                                   with open(r'C:\Users\simon\Downloads\omnipresences_grok\node_modules\.vite      \deps\globe__gl.js', encoding='utf-8') as f:…)                              ⎿  115102:     },
+     115103:     setPointOfView: function setPointOfView(state, camera3) {           115104:       var globalPov = camera3 instanceof THREE3.Camera ? camer          … +13 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)                                                                                                                                              ● Let me check the exact version installed and if this is a known bug:                                                                                          ● Bash(cat "C:\Users\simon\Downloads\omnipresences_grok\node_modules\globe.gl\pa      ckage.json" | python3 -c "import json,sys; d=json.load(sys.stdin);
+      print(d['version'])")                                                       ⎿  2.45.3
+  ⎿  (timeout 5s)                                                                                                                                               ● Root cause found: isBehindGlobe crashes when HTML elements are actually added
+  (not during empty init). Solution: replace htmlElementsData with pointsData —   stable WebGL, no crash. Rewriting the render core:                                                                                                              Read 1 file (ctrl+o to expand)                                                                                                                                ● Write(src\globe\GlobeApp.ts)                                                    ⎿  Added 146 lines, removed 223 lines                                                2  import type {                                                                3    GlobeMarker,                                                               4    MapLayers,                                                                 5 -  SatelliteMarker,                                                           5    EarthquakeMarker,                                                          7 -  WildfireMarker,
+       8 -  LightningMarker,
+       9 -  VolcanoMarker,
+      10 -  AuroraMarker,
+      11 -  MeteorMarker,
+      12 -  StormMarker,
+      13 -  IssMarker,
+       6  } from '@/types';
+       7
+      16 -// globe.gl doesn't ship TS types — use any for the instance
+       8  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       9  type GlobeInstance = any;
+      10
+      20 -const PERFORMANCE_BUDGET = 800; // max markers rendered at once
+      11 +const PERFORMANCE_BUDGET = 800;
+      12
+      13  export type MarkerClickHandler = (marker: GlobeMarker, x: numbe
+          r, y: number) => void;
+      14
+      15 +// ─── Point representation for pointsData layer ──────────────
+         +─────────────────
+      16 +
+      17 +interface GlobePoint {
+      18 +  _marker: GlobeMarker;
+      19 +  lat: number;
+      20 +  lng: number;
+      21 +  alt: number;
+      22 +  color: string;
+      23 +  radius: number;
+      24 +}
+      25 +
+      26 +function markerToPoint(m: GlobeMarker): GlobePoint {
+      27 +  const base = { _marker: m, lat: m._lat, lng: m._lng };
+      28 +  switch (m._kind) {
+      29 +    case 'satellite':
+      30 +      return { ...base, alt: m.alt / 6371, color: '#00d4ff', ra
+         +dius: 0.15 };
+      31 +    case 'earthquake':
+      32 +      return { ...base, alt: 0.005, color: eqColor(m.magnitude)
+         +, radius: Math.max(0.2, m.magnitude * 0.25) };
+      33 +    case 'wildfire':
+      34 +      return { ...base, alt: 0.005, color: `rgba(255,${Math.max
+         +(0, 80 - m.frp / 5)},0,0.85)`, radius: Math.max(0.15, Math.min(
+         +0.6, m.frp / 200)) };
+      35 +    case 'lightning':
+      36 +      return { ...base, alt: 0.005, color: '#ffe000', radius: 0
+         +.2 };
+      37 +    case 'volcano': {
+      38 +      const vc: Record<string, string> = { red: '#ff0000', oran
+         +ge: '#ff4500', yellow: '#ffcc00', green: '#00cc44', unknown: '#
+         +888888' };
+      39 +      return { ...base, alt: 0.005, color: vc[m.alertLevel] ??
+         +'#888', radius: 0.3 };
+      40 +    }
+      41 +    case 'aurora':
+      42 +      return { ...base, alt: 0.01, color: `rgba(0,255,136,${m.p
+         +robability / 100})`, radius: 0.4 };
+      43 +    case 'meteor':
+      44 +      return { ...base, alt: 0.005, color: '#ffcc44', radius: 0
+         +.25 };
+      45 +    case 'storm': {
+      46 +      const sc = ['#aaaaff', '#ffaa00', '#ff6600', '#ff3300', '
+         +#cc0000', '#880000'];
+      47 +      return { ...base, alt: 0.005, color: sc[Math.min(m.catego
+         +ry, 5)], radius: 0.5 + m.category * 0.2 };
+      48 +    }
+      49 +    case 'iss':
+      50 +      return { ...base, alt: m.alt / 6371, color: '#ffffff', ra
+         +dius: 0.4 };
+      51 +  }
+      52 +}
+      53 +
+      54 +function eqColor(mag: number): string {
+      55 +  if (mag >= 7) return '#ff0000';
+      56 +  if (mag >= 6) return '#ff4400';
+      57 +  if (mag >= 5) return '#ff8800';
+      58 +  if (mag >= 4) return '#ffbb00';
+      59 +  return '#ff8c00';
+      60 +}
+      61 +
+      62  export class GlobeApp {
+      63    private globe: GlobeInstance | null = null;
+      64    private layers: MapLayers = {
+      27 -    satellites: false,
+      28 -    earthquakes: false,
+      29 -    wildfires: false,
+      30 -    lightning: false,
+      31 -    volcanoes: false,
+      32 -    aurora: false,
+      33 -    meteors: false,
+      34 -    storms: false,
+      35 -    iss: false,
+      65 +    satellites: false, earthquakes: false, wildfires: false,
+      66 +    lightning: false, volcanoes: false, aurora: false,
+      67 +    meteors: false, storms: false, iss: false,
+      68    };
+      69
+      38 -  // Per-layer data stores
+      70    private data: {
+      40 -    satellites: SatelliteMarker[];
+      41 -    earthquakes: EarthquakeMarker[];
+      42 -    wildfires: WildfireMarker[];
+      43 -    lightning: LightningMarker[];
+      44 -    volcanoes: VolcanoMarker[];
+      45 -    aurora: AuroraMarker[];
+      46 -    meteors: MeteorMarker[];
+      47 -    storms: StormMarker[];
+      48 -    iss: IssMarker[];
+      71 +    satellites: GlobeMarker[]; earthquakes: GlobeMarker[];
+      72 +    wildfires: GlobeMarker[]; lightning: GlobeMarker[];
+      73 +    volcanoes: GlobeMarker[]; aurora: GlobeMarker[];
+      74 +    meteors: GlobeMarker[]; storms: GlobeMarker[];
+      75 +    iss: GlobeMarker[];
+      76    } = {
+      50 -    satellites: [],
+      51 -    earthquakes: [],
+      52 -    wildfires: [],
+      53 -    lightning: [],
+      54 -    volcanoes: [],
+      55 -    aurora: [],
+      56 -    meteors: [],
+      57 -    storms: [],
+      58 -    iss: [],
+      77 +    satellites: [], earthquakes: [], wildfires: [], lightning:
+         +[],
+      78 +    volcanoes: [], aurora: [], meteors: [], storms: [], iss: []
+         +,
+      79    };
+      80
+      81    private flushPending = false;
+     ...
+       85    init(container: HTMLElement, onMarkerClick: MarkerClickHandl
+           er): void {
+       86      this.onMarkerClick = onMarkerClick;
+       87
+       68 -    // globe.gl types use constructor pattern; cast to avoid T
+          -S mismatch
+       88      // eslint-disable-next-line @typescript-eslint/no-explicit
+           -any
+       89      this.globe = (Globe as any)()(container);
+       90
+       91 +    // ── Core globe appearance ──────────────────────────────
+          +────────────────
+       92      this.globe
+       73 -      // Earth appearance
+       93        .globeImageUrl('//unpkg.com/three-globe/example/img/eart
+           h-night.jpg')
+       94        .bumpImageUrl('//unpkg.com/three-globe/example/img/earth
+           -topology.png')
+       95        .backgroundImageUrl('//unpkg.com/three-globe/example/img
+           /night-sky.png')
+       96        .atmosphereColor('rgba(63,201,255,0.3)')
+       78 -      .atmosphereAltitude(0.15)
+       97 +      .atmosphereAltitude(0.15);
+       98
+       80 -      // Marker rendering — click is attached directly on each
+          - element in renderMarker()
+       81 -      .htmlElementsData([])
+       82 -      .htmlElement((d: GlobeMarker) => this.renderMarker(d))
+       83 -      .htmlLat((d: GlobeMarker) => d._lat)
+       84 -      .htmlLng((d: GlobeMarker) => d._lng)
+       85 -      .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+       99 +    // ── Points layer (all marker data — WebGL, no htmlElemen
+          +t crash) ──────
+      100 +    this.globe
+      101 +      .pointsData([])
+      102 +      .pointLat('lat')
+      103 +      .pointLng('lng')
+      104 +      .pointAltitude('alt')
+      105 +      .pointColor('color')
+      106 +      .pointRadius('radius')
+      107 +      .pointsMerge(false)
+      108 +      .onPointClick((pt: GlobePoint, ev: MouseEvent) => {
+      109 +        this.onMarkerClick?.(pt._marker, ev.clientX, ev.client
+          +Y);
+      110 +      });
+      111
+       87 -      .pathsData([])
+       88 -      .ringsData([]);
+      112 +    // ── Rings layer (earthquake/storm pulses) ──────────────
+          +───────────────
+      113 +    this.globe
+      114 +      .ringsData([])
+      115 +      .ringLat('lat')
+      116 +      .ringLng('lng')
+      117 +      .ringColor('color')
+      118 +      .ringMaxRadius('radius')
+      119 +      .ringPropagationSpeed(2)
+      120 +      .ringRepeatPeriod(1000);
+      121
+       90 -    // Configure path and ring accessors separately (avoids ea
+          -ger evaluation crash)
+      122 +    // ── Paths layer (satellite/ISS trails) ─────────────────
+          +───────────────
+      123      this.globe
+      124 +      .pathsData([])
+      125        .pathPoints('coords')
+      126        .pathPointLat((p: number[]) => p[1])
+      127        .pathPointLng((p: number[]) => p[0])
+      128        .pathPointAlt((p: number[]) => (p[2] ?? 0) / 6371)
+      129        .pathColor('color')
+       97 -      .pathStroke(0.5)
+      130 +      .pathStroke(0.4)
+      131        .pathDashLength(0.4)
+      132        .pathDashGap(0.2)
+      100 -      .pathDashAnimateTime(2000);
+      133 +      .pathDashAnimateTime(3000);
+      134
+      102 -    this.globe
+      103 -      .ringLat('lat')
+      104 -      .ringLng('lng')
+      105 -      .ringColor('color')
+      106 -      .ringMaxRadius('radius')
+      107 -      .ringPropagationSpeed(3)
+      108 -      .ringRepeatPeriod(800);
+      109 -
+      110 -    // Auto-rotate
+      135 +    // ── Auto-rotate ────────────────────────────────────────
+          +───────────────
+      136      this.globe.controls().autoRotate = true;
+      137      this.globe.controls().autoRotateSpeed = 0.3;
+      138
+      114 -    // Pause rotation on interaction
+      139      container.addEventListener('pointerdown', () => this.pause
+           Rotate());
+      140      container.addEventListener('wheel', () => this.pauseRotate
+           ());
+      141
+      118 -    // Responsive resize
+      142      const ro = new ResizeObserver(() => {
+      143        this.globe.width(container.clientWidth);
+      144        this.globe.height(container.clientHeight);
+     ...
+      148
+      149    setLayers(layers: MapLayers): void {
+      150      this.layers = { ...layers };
+      128 -    this.flushMarkers();
+      129 -    this.flushPaths();
+      130 -    this.flushRings();
+      151 +    this.scheduleFlush();
+      152    }
+      153
+      154    setData<K extends keyof typeof this.data>(
+      155      kind: K,
+      135 -    items: (typeof this.data)[K],
+      156 +    // eslint-disable-next-line @typescript-eslint/no-explicit
+          +-any
+      157 +    items: any[],
+      158    ): void {
+      137 -    (this.data[kind] as typeof items) = items;
+      159 +    this.data[kind] = items;
+      160      this.scheduleFlush();
+      161    }
+      162
+     ...
+      167      this.flushPending = true;
+      168      requestAnimationFrame(() => {
+      169        this.flushPending = false;
+      148 -      this.flushMarkers();
+      149 -      this.flushPaths();
+      170 +      this.flushPoints();
+      171        this.flushRings();
+      172 +      this.flushPaths();
+      173      });
+      174    }
+      175
+      154 -  private flushMarkers(): void {
+      176 +  private flushPoints(): void {
+      177      if (!this.globe) return;
+      156 -    const markers: GlobeMarker[] = [];
+      178 +    const points: GlobePoint[] = [];
+      179
+      158 -    if (this.layers.satellites) markers.push(...this.data.sate
+          -llites);
+      159 -    if (this.layers.earthquakes) markers.push(...this.data.ear
+          -thquakes);
+      160 -    if (this.layers.wildfires) markers.push(...this.data.wildf
+          -ires);
+      161 -    if (this.layers.lightning) markers.push(...this.data.light
+          -ning);
+      162 -    if (this.layers.volcanoes) markers.push(...this.data.volca
+          -noes);
+      163 -    if (this.layers.aurora) markers.push(...this.data.aurora);
+      164 -    if (this.layers.meteors) markers.push(...this.data.meteors
+          -);
+      165 -    if (this.layers.storms) markers.push(...this.data.storms);
+      166 -    if (this.layers.iss) markers.push(...this.data.iss);
+      180 +    const add = (markers: GlobeMarker[]) => {
+      181 +      for (const m of markers) points.push(markerToPoint(m));
+      182 +    };
+      183
+      168 -    // Enforce performance budget — priority: iss > storms > e
+          -arthquakes > rest
+      169 -    const capped = markers.length > PERFORMANCE_BUDGET
+      170 -      ? markers.slice(0, PERFORMANCE_BUDGET)
+      171 -      : markers;
+      184 +    if (this.layers.satellites) add(this.data.satellites);
+      185 +    if (this.layers.earthquakes) add(this.data.earthquakes);
+      186 +    if (this.layers.wildfires) add(this.data.wildfires);
+      187 +    if (this.layers.lightning) add(this.data.lightning);
+      188 +    if (this.layers.volcanoes) add(this.data.volcanoes);
+      189 +    if (this.layers.aurora) add(this.data.aurora);
+      190 +    if (this.layers.meteors) add(this.data.meteors);
+      191 +    if (this.layers.storms) add(this.data.storms);
+      192 +    if (this.layers.iss) add(this.data.iss);
+      193
+      173 -    this.globe.htmlElementsData(capped);
+      174 -  }
+      194 +    const capped = points.length > PERFORMANCE_BUDGET
+      195 +      ? points.slice(0, PERFORMANCE_BUDGET)
+      196 +      : points;
+      197
+      176 -  private flushPaths(): void {
+      177 -    if (!this.globe) return;
+      178 -    const paths: object[] = [];
+      179 -
+      180 -    if (this.layers.satellites) {
+      181 -      for (const s of this.data.satellites) {
+      182 -        if (s.trail.length >= 2) {
+      183 -          paths.push({
+      184 -            coords: s.trail, // [lng, lat, alt] tuples — acces
+          -sors set in init
+      185 -            color: ['rgba(0,212,255,0.0)', 'rgba(0,212,255,0.5
+          -)'],
+      186 -          });
+      187 -        }
+      188 -      }
+      189 -    }
+      190 -
+      191 -    if (this.layers.iss && this.data.iss.length > 0) {
+      192 -      const iss = this.data.iss[0];
+      193 -      if (iss.trail.length >= 2) {
+      194 -        paths.push({
+      195 -          coords: iss.trail,
+      196 -          color: ['rgba(255,255,255,0.0)', 'rgba(255,255,255,0
+          -.9)'],
+      197 -        });
+      198 -      }
+      199 -    }
+      200 -
+      201 -    this.globe.pathsData(paths);
+      198 +    this.globe.pointsData(capped);
+      199    }
+      200
+      201    private flushRings(): void {
+     ...
+      203      const rings: object[] = [];
+      204
+      205      if (this.layers.earthquakes) {
+      209 -      for (const eq of this.data.earthquakes) {
+      206 +      for (const m of this.data.earthquakes) {
+      207 +        const eq = m as EarthquakeMarker;
+      208          rings.push({
+      209            lat: eq._lat,
+      210            lng: eq._lng,
+      211            radius: Math.max(1, eq.magnitude * 1.5),
+      214 -          color: (t: number) => `rgba(255,140,0,${1 - t})`,
+      212 +          color: (t: number) => `rgba(255,140,0,${(1 - t) * 0.
+          +8})`,
+      213          });
+      214        }
+      215      }
+      216
+      217 +    if (this.layers.storms) {
+      218 +      for (const m of this.data.storms) {
+      219 +        rings.push({
+      220 +          lat: m._lat,
+      221 +          lng: m._lng,
+      222 +          radius: 3,
+      223 +          color: (t: number) => `rgba(170,136,255,${(1 - t) *
+          +0.6})`,
+      224 +        });
+      225 +      }
+      226 +    }
+      227 +
+      228      this.globe.ringsData(rings);
+      229    }
+      230
+      222 -  private markerAlt(m: GlobeMarker): number {
+      223 -    if (m._kind === 'satellite') return m.alt / 6371;
+      224 -    if (m._kind === 'iss') return m.alt / 6371;
+      225 -    return 0.005;
+      226 -  }
+      231 +  private flushPaths(): void {
+      232 +    if (!this.globe) return;
+      233 +    const paths: object[] = [];
+      234
+      228 -  private renderMarker(m: GlobeMarker): HTMLElement {
+      229 -    const el = document.createElement('div');
+      230 -    el.style.cssText = 'pointer-events: auto; cursor: pointer;
+          - transform: translate(-50%,-50%)';
+      231 -    el.addEventListener('click', (e) => {
+      232 -      e.stopPropagation();
+      233 -      this.onMarkerClick?.(m, e.clientX, e.clientY);
+      234 -    });
+      235 +    if (this.layers.satellites) {
+      236 +      for (const m of this.data.satellites) {
+      237 +        const s = m as import('@/types').SatelliteMarker;
+      238 +        if (s.trail.length >= 2) {
+      239 +          paths.push({ coords: s.trail, color: ['rgba(0,212,25
+          +5,0)', 'rgba(0,212,255,0.5)'] });
+      240 +        }
+      241 +      }
+      242 +    }
+      243
+      236 -    switch (m._kind) {
+      237 -      case 'satellite':
+      238 -        return this.mkSatellite(el, m);
+      239 -      case 'earthquake':
+      240 -        return this.mkEarthquake(el, m);
+      241 -      case 'wildfire':
+      242 -        return this.mkWildfire(el, m);
+      243 -      case 'lightning':
+      244 -        return this.mkLightning(el, m);
+      245 -      case 'volcano':
+      246 -        return this.mkVolcano(el, m);
+      247 -      case 'aurora':
+      248 -        return this.mkAurora(el, m);
+      249 -      case 'meteor':
+      250 -        return this.mkMeteor(el, m);
+      251 -      case 'storm':
+      252 -        return this.mkStorm(el, m);
+      253 -      case 'iss':
+      254 -        return this.mkIss(el, m);
+      244 +    if (this.layers.iss) {
+      245 +      for (const m of this.data.iss) {
+      246 +        const iss = m as import('@/types').IssMarker;
+      247 +        if (iss.trail.length >= 2) {
+      248 +          paths.push({ coords: iss.trail, color: ['rgba(255,25
+          +5,255,0)', 'rgba(255,255,255,0.9)'] });
+      249 +        }
+      250 +      }
+      251      }
+      256 -  }
+      252
+      258 -  private mkSatellite(el: HTMLElement, _m: SatelliteMarker): H
+          -TMLElement {
+      259 -    el.style.cssText += '; width:4px; height:4px; border-radiu
+          -s:50%; background:#00d4ff; box-shadow:0 0 4px #00d4ff';
+      260 -    return el;
+      253 +    this.globe.pathsData(paths);
+      254    }
+      255
+      263 -  private mkEarthquake(el: HTMLElement, m: EarthquakeMarker):
+          -HTMLElement {
+      264 -    const size = Math.max(6, m.magnitude * 4);
+      265 -    const alpha = Math.min(1, 0.4 + m.magnitude * 0.08);
+      266 -    el.style.cssText += `; width:${size}px; height:${size}px;
+          -border-radius:50%; background:rgba(255,140,0,${alpha}); box-sh
+          -adow:0 0 ${size}px rgba(255,140,0,0.6); animation:pulse 2s eas
+          -e-out infinite`;
+      267 -    return el;
+      268 -  }
+      269 -
+      270 -  private mkWildfire(el: HTMLElement, m: WildfireMarker): HTML
+          -Element {
+      271 -    const size = Math.max(4, Math.min(12, m.frp / 50));
+      272 -    el.style.cssText += `; width:${size}px; height:${size}px;
+          -border-radius:50%; background:rgba(255,50,0,0.8); box-shadow:0
+          - 0 ${size * 2}px rgba(255,100,0,0.7)`;
+      273 -    return el;
+      274 -  }
+      275 -
+      276 -  private mkLightning(el: HTMLElement, _m: LightningMarker): H
+          -TMLElement {
+      277 -    el.innerHTML = '⚡';
+      278 -    el.style.cssText += '; font-size:10px; animation:flash 0.5
+          -s ease-out forwards';
+      279 -    return el;
+      280 -  }
+      281 -
+      282 -  private mkVolcano(el: HTMLElement, m: VolcanoMarker): HTMLEl
+          -ement {
+      283 -    const colors: Record<string, string> = {
+      284 -      red: '#ff0000',
+      285 -      orange: '#ff4500',
+      286 -      yellow: '#ffcc00',
+      287 -      green: '#00cc44',
+      288 -      unknown: '#888888',
+      289 -    };
+      290 -    const color = colors[m.alertLevel] ?? '#888888';
+      291 -    el.style.cssText += `; width:10px; height:10px; border-rad
+          -ius:50%; background:${color}; box-shadow:0 0 10px ${color}; an
+          -imation:pulse 3s ease-in-out infinite`;
+      292 -    return el;
+      293 -  }
+      294 -
+      295 -  private mkAurora(el: HTMLElement, m: AuroraMarker): HTMLElem
+          -ent {
+      296 -    const alpha = m.probability / 100;
+      297 -    const size = 8;
+      298 -    el.style.cssText += `; width:${size}px; height:${size}px;
+          -border-radius:50%; background:rgba(0,255,136,${alpha * 0.7});
+          -box-shadow:0 0 12px rgba(0,255,136,${alpha})`;
+      299 -    return el;
+      300 -  }
+      301 -
+      302 -  private mkMeteor(el: HTMLElement, _m: MeteorMarker): HTMLEle
+          -ment {
+      303 -    el.innerHTML = '✦';
+      304 -    el.style.cssText += '; font-size:12px; color:#ffcc44; text
+          --shadow:0 0 6px #ffcc44';
+      305 -    return el;
+      306 -  }
+      307 -
+      308 -  private mkStorm(el: HTMLElement, m: StormMarker): HTMLElemen
+          -t {
+      309 -    const catColors = ['#aaaaff', '#ffaa00', '#ff6600', '#ff33
+          -00', '#cc0000', '#880000'];
+      310 -    const color = catColors[Math.min(m.category, 5)];
+      311 -    const size = 14 + m.category * 4;
+      312 -    el.style.cssText += `; width:${size}px; height:${size}px;
+          -border-radius:50%; border:2px solid ${color}; background:rgba(
+          -0,0,0,0.2); box-shadow:0 0 ${size}px ${color}; animation:spin
+          -4s linear infinite`;
+      313 -    return el;
+      314 -  }
+      315 -
+      316 -  private mkIss(el: HTMLElement, _m: IssMarker): HTMLElement {
+      317 -    el.innerHTML = '🚀';
+      318 -    el.style.cssText += '; font-size:18px; filter:drop-shadow(
+          -0 0 8px #fff) drop-shadow(0 0 16px #88ccff)';
+      319 -    return el;
+      320 -  }
+      321 -
+      256    private pauseRotate(): void {
+      257      if (this.globe) this.globe.controls().autoRotate = false;
+      258      if (this.idleTimer !== null) clearTimeout(this.idleTimer);
+     ...
+      262    }
+      263  }
+      264
+      331 -// ─── CSS Animations (injected once) ────────────────────────
+          -────────────────
+      265 +// ─── CSS Animations ────────────────────────────────────────
+          +───────────────────
+      266
+      267  const style = document.createElement('style');
+      268  style.textContent = `
+      335 -  @keyframes pulse {
+      336 -    0%   { transform: translate(-50%,-50%) scale(1);   opacity
+          -: 1; }
+      337 -    70%  { transform: translate(-50%,-50%) scale(2.2); opacity
+          -: 0; }
+      338 -    100% { transform: translate(-50%,-50%) scale(1);   opacity
+          -: 0; }
+      339 -  }
+      340 -  @keyframes flash {
+      341 -    0%   { opacity: 1; transform: translate(-50%,-50%) scale(1
+          -.5); }
+      342 -    100% { opacity: 0; transform: translate(-50%,-50%) scale(0
+          -.5); }
+      343 -  }
+      344 -  @keyframes spin {
+      345 -    from { transform: translate(-50%,-50%) rotate(0deg); }
+      346 -    to   { transform: translate(-50%,-50%) rotate(360deg); }
+      347 -  }
+      269 +  /* Globe.gl point tooltip override */
+      270 +  .globe-tooltip { display: none !important; }
+      271  `;
+      272  document.head.appendChild(style);
+
+● Also clean up types.ts — remove the unused HTML marker types that were only
+  needed for renderMarker:
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx tsc --noEmit
+      2>&1)                                                                       ⎿  (No output)
+  ⎿  (timeout 20s)                                                                                                                                              ● Clean. Reload and test:
+
+  Called chrome-devtools (ctrl+o to expand)
+                                                                                ● Bash(sleep 7 && echo done)                                                      ⎿  done                                                                         ⎿  (timeout 12s)                                                              
+  Called chrome-devtools (ctrl+o to expand)                                     
+● No errors, toggles working, loading hidden. Pixel read might be stale           (preserveDrawingBuffer=false). Let me screenshot:                                                                                                               Calling chrome-devtools… (ctrl+o to expand)                                                                                                                   · Compacting conversation… (14m 2s · ↑ 8.9k tokens · thought for 4s)
+  ⎿  Tip: Working with HTML/CSS? Install the frontend-design plugin:                 /plugin install frontend-design@claude-plugins-official                    
+────────────────────────────────────────────────────────────────────────────────>                                                                               ────────────────────────────────────────────────────────────────────────────────
+  | Sonnet 4.6 | omnipresences_grok | ctx 83% | 5h 72% | 7d 52% |
+  ⏵⏵ bypass permissions on (shift+tab to cycle)
+╭─── Claude Code v2.1.109 ─────────────────────────────────────────────────────╮
+│                                                    │ Tips for getting        │
+│                 Welcome back Simon!                │ started                 │
+│                                                    │ Run /init to create a … │
+│                       ▐▛███▜▌                      │ ─────────────────────── │
+│                      ▝▜█████▛▘                     │ Recent activity         │
+│                        ▘▘ ▝▝                       │ No recent activity      │
+│    Sonnet 4.6 · Claude Max · az9713@yahoo.com's    │                         │
+│    Organization                                    │                         │
+│           ~\Downloads\omnipresences_grok           │                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx vite --port 5200
+      &
+      sleep 3 && curl -s -o /dev/null -w "%{http_code}" http://localhost:5200/)
+  ⎿  Port 5200 is in use, trying another one...
+
+       VITE v5.4.21  ready in 405 ms
+     … +4 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Server on 5201. Navigating:
+
+  Called claude-in-chrome (ctrl+o to expand)
+
+● Bash(sleep 3 && echo "waited")
+  ⎿  waited
+  ⎿  (timeout 10s)
+
+● Bash(sleep 4 && echo "done")
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+● Globe is rendering! Earth + starfield visible. But "Initialising globe…" still
+   showing and no layer toggles. Let me check console errors:
+
+● Background command "Wait for globe.gl to render" completed (exit code 0)
+
+● Globe renders but main.ts failed — loading div still visible, toggles empty.
+  Let me check JS errors:
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(cat "C:\Users\simon\.claude\projects\C--Users-simon-Downloads-omnipresenc
+      es-grok\f747d6dd-626c-4136-b96e-65cca2ffef74\tool-results\mcp-chrome-devto
+      ols-list_cons…)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 15s)
+
+● Bash(type
+      "C:\Users\simon\AppData\Local\Temp\claude\C--Users-simon-Downloads-omnipre
+      sences-grok\f747d6dd-626c-4136-b96e-65cca2ffef74\tasks\brw1qgc84.output"
+      2>&1)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+● Found it. onHtmlElementClick doesn't exist in this globe.gl version. Let me
+  check the actual API:
+
+● Background command "Extract error messages from console log" completed (exit
+code 0)
+
+● Bash(node -e "
+      const g = require('./node_modules/globe.gl');…)
+  ⎿  Running in the background (↓ to manage)
+  ⎿  (timeout 10s)
+
+● Background command "Read extracted errors" failed with exit code 1
+
+  Searched for 2 patterns (ctrl+o to expand)
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['innerHTML', 'onArcClick', 'onArcRightClick', 'onClick', 'onCustomLay
+     erClick', 'onCustomLayerRightClick', 'onGlobeClick', 'onGlobeRightClic
+     k', 'onHeatmapClick', 'onHeatmapRightClick', 'onHexClick', 'onHexPolyg
+     … +5 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Background command "Check globe.gl exports" completed (exit code 0)
+
+● Background command "Find actual click handler method names in globe.gl source"
+ completed (exit code 0)
+
+● Background command "Check if onHtmlElementClick exists" failed with exit code
+1
+
+● No htmlElementsData in this version. Let me check all available layer types:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['accessorFn', 'cancelAnimationFrame', 'getGeoCoords', 'getGlobeObj',
+     'getScreenCoords', 'hexPolygon', 'kapsuleType', 'linkKapsule', 'linkMe
+     thod', 'linkProp', 'onChange', 'ownKeys', 'pauseAnimation', 'pointOfVi
+     … +2 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Bash(python3 -c "
+      with open(r'C:\Users\simon\Downloads\omnipresences_grok\node_modules\globe
+      .gl\dist\globe.gl.mjs', encoding='utf-8') as f:…)
+  ⎿  ['arcsData', 'customLayerData', 'heatmapsData', 'hexBinPointsData', 'h
+     exPolygonsData', 'hoverData', 'htmlElementsData', 'labelsData', 'objDa
+     ta', 'objectsData', 'particlesData', 'pathsData', 'pointsData', 'polyg
+     onsData', 'prevObjData', 'ringsData', 'tilesData']
+  ⎿  (timeout 10s)
+
+● htmlElementsData exists — but the click handler is named differently. Let me
+  find it:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['backgroundColor', 'backgroundImageUrl', 'customLayerData', 'customTh
+     reeObject', 'customThreeObjectUpdate', 'enablePointerInteraction', 'ge
+     tCoords', 'getGlobeRadius', 'globeMaterial', 'globeTileEngineClearCach
+     … +8 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● No onHtmlElementClick — must attach click directly on the DOM element in
+  renderMarker. Fixing:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 1 line, removed 4 lines
+      77        .atmosphereColor('rgba(63,201,255,0.3)')
+      78        .atmosphereAltitude(0.15)
+      79
+      80 -      // Marker rendering
+      80 +      // Marker rendering — click is attached directly on each
+         +element in renderMarker()
+      81        .htmlElementsData([])
+      82        .htmlElement((d: GlobeMarker) => this.renderMarker(d))
+      83        .htmlLat((d: GlobeMarker) => d._lat)
+      84        .htmlLng((d: GlobeMarker) => d._lng)
+      85        .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+      86 -      .onHtmlElementClick((d: GlobeMarker, _ev: MouseEvent, coo
+         -rds: { x: number; y: number }) => {
+      87 -        this.onMarkerClick?.(d, coords.x, coords.y);
+      88 -      })
+      86
+      87        // Arc paths (satellite/ISS trails)
+      88        .arcsData([])
+
+● Now add click handler directly in renderMarker:
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 4 lines
+      196    private renderMarker(m: GlobeMarker): HTMLElement {
+      197      const el = document.createElement('div');
+      198      el.style.cssText = 'pointer-events: auto; cursor: pointer;
+            transform: translate(-50%,-50%)';
+      199 +    el.addEventListener('click', (e) => {
+      200 +      e.stopPropagation();
+      201 +      this.onMarkerClick?.(m, e.clientX, e.clientY);
+      202 +    });
+      203
+      204      switch (m._kind) {
+      205        case 'satellite':
+
+● Also check if arcsData chaining methods exist:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['arcAltitude', 'arcAltitudeAutoScale', 'arcCircularResolution', 'arcC
+     olor', 'arcCurveResolution', 'arcDashAnimateTime', 'arcDashGap', 'arcD
+     ashInitialGap', 'arcDashLength', 'arcEndAltitude', 'arcEndLat', 'arcEn
+     … +2 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● Arcs use start/end points, not coord arrays. For multi-point trails, need
+  pathsData. Let me check:
+
+● Bash(python3 -c "
+      import re…)
+  ⎿  ['pathColor', 'pathDashAnimateTime', 'pathDashGap', 'pathDashInitialGa
+     p', 'pathDashLength', 'pathPointAlt', 'pathPointLat', 'pathPointLng',
+     'pathPoints', 'pathResolution', 'pathStroke', 'pathTransitionDuration'
+     … +3 lines (ctrl+o to expand)
+  ⎿  (timeout 10s)
+
+● pathsData for trails, ringsData for earthquake pulses. Rewriting GlobeApp.ts
+  arc section:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 20 lines, removed 8 lines
+       84        .htmlLng((d: GlobeMarker) => d._lng)
+       85        .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+       86
+       87 -      // Arc paths (satellite/ISS trails)
+       88 -      .arcsData([])
+       89 -      .arcColor('color')
+       90 -      .arcAltitude('alt')
+       91 -      .arcStroke(0.5)
+       92 -      .arcDashLength(0.4)
+       93 -      .arcDashGap(0.2)
+       94 -      .arcDashAnimateTime(2000);
+       87 +      // Multi-point paths (satellite/ISS trails)
+       88 +      .pathsData([])
+       89 +      .pathPoints('coords')
+       90 +      .pathPointLat((p: number[]) => p[1])
+       91 +      .pathPointLng((p: number[]) => p[0])
+       92 +      .pathPointAlt((p: number[]) => p[2] / 6371)
+       93 +      .pathColor('color')
+       94 +      .pathStroke(0.5)
+       95 +      .pathDashLength(0.4)
+       96 +      .pathDashGap(0.2)
+       97 +      .pathDashAnimateTime(2000)
+       98
+       99 +      // Rings (earthquake pulses)
+      100 +      .ringsData([])
+      101 +      .ringLat('lat')
+      102 +      .ringLng('lng')
+      103 +      .ringColor('color')
+      104 +      .ringMaxRadius('radius')
+      105 +      .ringPropagationSpeed(3)
+      106 +      .ringRepeatPeriod(800);
+      107 +
+      108      // Auto-rotate
+      109      this.globe.controls().autoRotate = true;
+      110      this.globe.controls().autoRotateSpeed = 0.3;
+
+● Now update flushArcs → flushPaths and add flushRings:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 2 lines, removed 1 line
+      143      requestAnimationFrame(() => {
+      144        this.flushPending = false;
+      145        this.flushMarkers();
+      146 -      this.flushArcs();
+      146 +      this.flushPaths();
+      147 +      this.flushRings();
+      148      });
+      149    }
+      150
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 25 lines, removed 9 lines
+      170      this.globe.htmlElementsData(capped);
+      171    }
+      172
+      173 -  private flushArcs(): void {
+      173 +  private flushPaths(): void {
+      174      if (!this.globe) return;
+      175 -    const arcs: object[] = [];
+      175 +    const paths: object[] = [];
+      176
+      177      if (this.layers.satellites) {
+      178        for (const s of this.data.satellites) {
+      179          if (s.trail.length >= 2) {
+      180 -          arcs.push({
+      181 -            coords: s.trail.map(([lng, lat]) => ({ lat, lng })
+          -),
+      180 +          paths.push({
+      181 +            coords: s.trail, // [lng, lat, alt] tuples — acces
+          +sors set in init
+      182              color: ['rgba(0,212,255,0.0)', 'rgba(0,212,255,0.5
+           )'],
+      183 -            alt: s.alt / 6371, // normalise to globe radius fr
+          -action
+      183            });
+      184          }
+      185        }
+     ...
+      188      if (this.layers.iss && this.data.iss.length > 0) {
+      189        const iss = this.data.iss[0];
+      190        if (iss.trail.length >= 2) {
+      192 -        arcs.push({
+      193 -          coords: iss.trail.map(([lng, lat]) => ({ lat, lng })
+          -),
+      191 +        paths.push({
+      192 +          coords: iss.trail,
+      193            color: ['rgba(255,255,255,0.0)', 'rgba(255,255,255,0
+           .9)'],
+      195 -          alt: iss.alt / 6371,
+      194          });
+      195        }
+      196      }
+      197
+      200 -    this.globe.arcsData(arcs);
+      198 +    this.globe.pathsData(paths);
+      199    }
+      200
+      201 +  private flushRings(): void {
+      202 +    if (!this.globe) return;
+      203 +    const rings: object[] = [];
+      204 +
+      205 +    if (this.layers.earthquakes) {
+      206 +      for (const eq of this.data.earthquakes) {
+      207 +        rings.push({
+      208 +          lat: eq._lat,
+      209 +          lng: eq._lng,
+      210 +          radius: Math.max(1, eq.magnitude * 1.5),
+      211 +          color: (t: number) => `rgba(255,140,0,${1 - t})`,
+      212 +        });
+      213 +      }
+      214 +    }
+      215 +
+      216 +    this.globe.ringsData(rings);
+      217 +  }
+      218 +
+      219    private markerAlt(m: GlobeMarker): number {
+      220      if (m._kind === 'satellite') return m.alt / 6371;
+      221      if (m._kind === 'iss') return m.alt / 6371;
+
+● Also update setLayers to call the new flush methods:
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 2 lines, removed 1 line
+      124    setLayers(layers: MapLayers): void {
+      125      this.layers = { ...layers };
+      126      this.flushMarkers();
+      127 -    this.flushArcs();
+      127 +    this.flushPaths();
+      128 +    this.flushRings();
+      129    }
+      130
+      131    setData<K extends keyof typeof this.data>(
+
+● Now type-check and reload:
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx tsc --noEmit
+      2>&1)
+  ⎿  (No output)
+  ⎿  (timeout 20s)
+
+● Clean. Reload and screenshot:
+
+● Bash(sleep 4 && echo done)
+  ⎿  done
+  ⎿  (timeout 8s)
+
+● Toggles working! But globe disappeared — the chain broke with the path/ring
+  additions. Let me check errors:
+
+● Canvas exists but globe is black — texture loading probably failed. Let me
+  check:
+
+● WebGL active, canvas 1920×847. Might just need more time for textures. Let me
+  wait and retry:
+
+● Bash(sleep 5 && echo done)
+  ⎿  done
+  ⎿  (timeout 10s)
+
+● Still black. Let me check what error the init chain produces now:
+
+● Center pixel is 0,0,0,0 — globe not rendering. The paths/rings chain likely
+  broke it. Let me isolate by testing the chain:
+
+● That's a direct import quirk — Vite handles it fine. Let me read actual page
+  errors from the console log file:
+
+● Bash(python3 -c "
+      import json…)
+  ⎿  (No output)
+  ⎿  (timeout 15s)
+
+● Let me get fresh console messages post-reload:
+
+● Bash(sleep 5 && echo done)
+  ⎿  done
+  ⎿  (timeout 10s)
+
+● Need to inject before page loads. Use initScript:
+
+● Bash(sleep 6 && echo done)
+  ⎿  done
+  ⎿  (timeout 12s)
+
+● Cannot read properties of undefined (reading 'length') — thrown twice during
+  init. The pathPoints/ringColor accessors are evaluated eagerly. Strip them
+  from the chain, call separately after init:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(src\globe\GlobeApp.ts)
+  ⎿  Added 7 lines, removed 5 lines
+       84        .htmlLng((d: GlobeMarker) => d._lng)
+       85        .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+       86
+       87 -      // Multi-point paths (satellite/ISS trails)
+       87        .pathsData([])
+       88 +      .ringsData([]);
+       89 +
+       90 +    // Configure path and ring accessors separately (avoids ea
+          +ger evaluation crash)
+       91 +    this.globe
+       92        .pathPoints('coords')
+       93        .pathPointLat((p: number[]) => p[1])
+       94        .pathPointLng((p: number[]) => p[0])
+       92 -      .pathPointAlt((p: number[]) => p[2] / 6371)
+       95 +      .pathPointAlt((p: number[]) => (p[2] ?? 0) / 6371)
+       96        .pathColor('color')
+       97        .pathStroke(0.5)
+       98        .pathDashLength(0.4)
+       99        .pathDashGap(0.2)
+       97 -      .pathDashAnimateTime(2000)
+      100 +      .pathDashAnimateTime(2000);
+      101
+       99 -      // Rings (earthquake pulses)
+      100 -      .ringsData([])
+      102 +    this.globe
+      103        .ringLat('lat')
+      104        .ringLng('lng')
+      105        .ringColor('color')
+
+● Bash(sleep 6 && echo done)
+  ⎿  done
+  ⎿  (timeout 12s)
+
+● Line 115111 of the Vite bundle. Let me see what's there:
+
+● Bash(python3 -c "
+      with open(r'C:\Users\simon\Downloads\omnipresences_grok\node_modules\.vite
+      \deps\globe__gl.js', encoding='utf-8') as f:…)
+  ⎿  115102:     },
+     115103:     setPointOfView: function setPointOfView(state, camera3) {
+     115104:       var globalPov = camera3 instanceof THREE3.Camera ? camer
+     … +13 lines (ctrl+o to expand)
+  ⎿  (timeout 15s)
+
+● Let me check the exact version installed and if this is a known bug:
+
+● Bash(cat "C:\Users\simon\Downloads\omnipresences_grok\node_modules\globe.gl\pa
+      ckage.json" | python3 -c "import json,sys; d=json.load(sys.stdin);
+      print(d['version'])")
+  ⎿  2.45.3
+  ⎿  (timeout 5s)
+
+● Root cause found: isBehindGlobe crashes when HTML elements are actually added
+  (not during empty init). Solution: replace htmlElementsData with pointsData —
+  stable WebGL, no crash. Rewriting the render core:
+
+  Read 1 file (ctrl+o to expand)
+
+● Write(src\globe\GlobeApp.ts)
+  ⎿  Added 146 lines, removed 223 lines
+       2  import type {
+       3    GlobeMarker,
+       4    MapLayers,
+       5 -  SatelliteMarker,
+       5    EarthquakeMarker,
+       7 -  WildfireMarker,
+       8 -  LightningMarker,
+       9 -  VolcanoMarker,
+      10 -  AuroraMarker,
+      11 -  MeteorMarker,
+      12 -  StormMarker,
+      13 -  IssMarker,
+       6  } from '@/types';
+       7
+      16 -// globe.gl doesn't ship TS types — use any for the instance
+       8  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+       9  type GlobeInstance = any;
+      10
+      20 -const PERFORMANCE_BUDGET = 800; // max markers rendered at once
+      11 +const PERFORMANCE_BUDGET = 800;
+      12
+      13  export type MarkerClickHandler = (marker: GlobeMarker, x: numbe
+          r, y: number) => void;
+      14
+      15 +// ─── Point representation for pointsData layer ──────────────
+         +─────────────────
+      16 +
+      17 +interface GlobePoint {
+      18 +  _marker: GlobeMarker;
+      19 +  lat: number;
+      20 +  lng: number;
+      21 +  alt: number;
+      22 +  color: string;
+      23 +  radius: number;
+      24 +}
+      25 +
+      26 +function markerToPoint(m: GlobeMarker): GlobePoint {
+      27 +  const base = { _marker: m, lat: m._lat, lng: m._lng };
+      28 +  switch (m._kind) {
+      29 +    case 'satellite':
+      30 +      return { ...base, alt: m.alt / 6371, color: '#00d4ff', ra
+         +dius: 0.15 };
+      31 +    case 'earthquake':
+      32 +      return { ...base, alt: 0.005, color: eqColor(m.magnitude)
+         +, radius: Math.max(0.2, m.magnitude * 0.25) };
+      33 +    case 'wildfire':
+      34 +      return { ...base, alt: 0.005, color: `rgba(255,${Math.max
+         +(0, 80 - m.frp / 5)},0,0.85)`, radius: Math.max(0.15, Math.min(
+         +0.6, m.frp / 200)) };
+      35 +    case 'lightning':
+      36 +      return { ...base, alt: 0.005, color: '#ffe000', radius: 0
+         +.2 };
+      37 +    case 'volcano': {
+      38 +      const vc: Record<string, string> = { red: '#ff0000', oran
+         +ge: '#ff4500', yellow: '#ffcc00', green: '#00cc44', unknown: '#
+         +888888' };
+      39 +      return { ...base, alt: 0.005, color: vc[m.alertLevel] ??
+         +'#888', radius: 0.3 };
+      40 +    }
+      41 +    case 'aurora':
+      42 +      return { ...base, alt: 0.01, color: `rgba(0,255,136,${m.p
+         +robability / 100})`, radius: 0.4 };
+      43 +    case 'meteor':
+      44 +      return { ...base, alt: 0.005, color: '#ffcc44', radius: 0
+         +.25 };
+      45 +    case 'storm': {
+      46 +      const sc = ['#aaaaff', '#ffaa00', '#ff6600', '#ff3300', '
+         +#cc0000', '#880000'];
+      47 +      return { ...base, alt: 0.005, color: sc[Math.min(m.catego
+         +ry, 5)], radius: 0.5 + m.category * 0.2 };
+      48 +    }
+      49 +    case 'iss':
+      50 +      return { ...base, alt: m.alt / 6371, color: '#ffffff', ra
+         +dius: 0.4 };
+      51 +  }
+      52 +}
+      53 +
+      54 +function eqColor(mag: number): string {
+      55 +  if (mag >= 7) return '#ff0000';
+      56 +  if (mag >= 6) return '#ff4400';
+      57 +  if (mag >= 5) return '#ff8800';
+      58 +  if (mag >= 4) return '#ffbb00';
+      59 +  return '#ff8c00';
+      60 +}
+      61 +
+      62  export class GlobeApp {
+      63    private globe: GlobeInstance | null = null;
+      64    private layers: MapLayers = {
+      27 -    satellites: false,
+      28 -    earthquakes: false,
+      29 -    wildfires: false,
+      30 -    lightning: false,
+      31 -    volcanoes: false,
+      32 -    aurora: false,
+      33 -    meteors: false,
+      34 -    storms: false,
+      35 -    iss: false,
+      65 +    satellites: false, earthquakes: false, wildfires: false,
+      66 +    lightning: false, volcanoes: false, aurora: false,
+      67 +    meteors: false, storms: false, iss: false,
+      68    };
+      69
+      38 -  // Per-layer data stores
+      70    private data: {
+      40 -    satellites: SatelliteMarker[];
+      41 -    earthquakes: EarthquakeMarker[];
+      42 -    wildfires: WildfireMarker[];
+      43 -    lightning: LightningMarker[];
+      44 -    volcanoes: VolcanoMarker[];
+      45 -    aurora: AuroraMarker[];
+      46 -    meteors: MeteorMarker[];
+      47 -    storms: StormMarker[];
+      48 -    iss: IssMarker[];
+      71 +    satellites: GlobeMarker[]; earthquakes: GlobeMarker[];
+      72 +    wildfires: GlobeMarker[]; lightning: GlobeMarker[];
+      73 +    volcanoes: GlobeMarker[]; aurora: GlobeMarker[];
+      74 +    meteors: GlobeMarker[]; storms: GlobeMarker[];
+      75 +    iss: GlobeMarker[];
+      76    } = {
+      50 -    satellites: [],
+      51 -    earthquakes: [],
+      52 -    wildfires: [],
+      53 -    lightning: [],
+      54 -    volcanoes: [],
+      55 -    aurora: [],
+      56 -    meteors: [],
+      57 -    storms: [],
+      58 -    iss: [],
+      77 +    satellites: [], earthquakes: [], wildfires: [], lightning:
+         +[],
+      78 +    volcanoes: [], aurora: [], meteors: [], storms: [], iss: []
+         +,
+      79    };
+      80
+      81    private flushPending = false;
+     ...
+       85    init(container: HTMLElement, onMarkerClick: MarkerClickHandl
+           er): void {
+       86      this.onMarkerClick = onMarkerClick;
+       87
+       68 -    // globe.gl types use constructor pattern; cast to avoid T
+          -S mismatch
+       88      // eslint-disable-next-line @typescript-eslint/no-explicit
+           -any
+       89      this.globe = (Globe as any)()(container);
+       90
+       91 +    // ── Core globe appearance ──────────────────────────────
+          +────────────────
+       92      this.globe
+       73 -      // Earth appearance
+       93        .globeImageUrl('//unpkg.com/three-globe/example/img/eart
+           h-night.jpg')
+       94        .bumpImageUrl('//unpkg.com/three-globe/example/img/earth
+           -topology.png')
+       95        .backgroundImageUrl('//unpkg.com/three-globe/example/img
+           /night-sky.png')
+       96        .atmosphereColor('rgba(63,201,255,0.3)')
+       78 -      .atmosphereAltitude(0.15)
+       97 +      .atmosphereAltitude(0.15);
+       98
+       80 -      // Marker rendering — click is attached directly on each
+          - element in renderMarker()
+       81 -      .htmlElementsData([])
+       82 -      .htmlElement((d: GlobeMarker) => this.renderMarker(d))
+       83 -      .htmlLat((d: GlobeMarker) => d._lat)
+       84 -      .htmlLng((d: GlobeMarker) => d._lng)
+       85 -      .htmlAltitude((d: GlobeMarker) => this.markerAlt(d))
+       99 +    // ── Points layer (all marker data — WebGL, no htmlElemen
+          +t crash) ──────
+      100 +    this.globe
+      101 +      .pointsData([])
+      102 +      .pointLat('lat')
+      103 +      .pointLng('lng')
+      104 +      .pointAltitude('alt')
+      105 +      .pointColor('color')
+      106 +      .pointRadius('radius')
+      107 +      .pointsMerge(false)
+      108 +      .onPointClick((pt: GlobePoint, ev: MouseEvent) => {
+      109 +        this.onMarkerClick?.(pt._marker, ev.clientX, ev.client
+          +Y);
+      110 +      });
+      111
+       87 -      .pathsData([])
+       88 -      .ringsData([]);
+      112 +    // ── Rings layer (earthquake/storm pulses) ──────────────
+          +───────────────
+      113 +    this.globe
+      114 +      .ringsData([])
+      115 +      .ringLat('lat')
+      116 +      .ringLng('lng')
+      117 +      .ringColor('color')
+      118 +      .ringMaxRadius('radius')
+      119 +      .ringPropagationSpeed(2)
+      120 +      .ringRepeatPeriod(1000);
+      121
+       90 -    // Configure path and ring accessors separately (avoids ea
+          -ger evaluation crash)
+      122 +    // ── Paths layer (satellite/ISS trails) ─────────────────
+          +───────────────
+      123      this.globe
+      124 +      .pathsData([])
+      125        .pathPoints('coords')
+      126        .pathPointLat((p: number[]) => p[1])
+      127        .pathPointLng((p: number[]) => p[0])
+      128        .pathPointAlt((p: number[]) => (p[2] ?? 0) / 6371)
+      129        .pathColor('color')
+       97 -      .pathStroke(0.5)
+      130 +      .pathStroke(0.4)
+      131        .pathDashLength(0.4)
+      132        .pathDashGap(0.2)
+      100 -      .pathDashAnimateTime(2000);
+      133 +      .pathDashAnimateTime(3000);
+      134
+      102 -    this.globe
+      103 -      .ringLat('lat')
+      104 -      .ringLng('lng')
+      105 -      .ringColor('color')
+      106 -      .ringMaxRadius('radius')
+      107 -      .ringPropagationSpeed(3)
+      108 -      .ringRepeatPeriod(800);
+      109 -
+      110 -    // Auto-rotate
+      135 +    // ── Auto-rotate ────────────────────────────────────────
+          +───────────────
+      136      this.globe.controls().autoRotate = true;
+      137      this.globe.controls().autoRotateSpeed = 0.3;
+      138
+      114 -    // Pause rotation on interaction
+      139      container.addEventListener('pointerdown', () => this.pause
+           Rotate());
+      140      container.addEventListener('wheel', () => this.pauseRotate
+           ());
+      141
+      118 -    // Responsive resize
+      142      const ro = new ResizeObserver(() => {
+      143        this.globe.width(container.clientWidth);
+      144        this.globe.height(container.clientHeight);
+     ...
+      148
+      149    setLayers(layers: MapLayers): void {
+      150      this.layers = { ...layers };
+      128 -    this.flushMarkers();
+      129 -    this.flushPaths();
+      130 -    this.flushRings();
+      151 +    this.scheduleFlush();
+      152    }
+      153
+      154    setData<K extends keyof typeof this.data>(
+      155      kind: K,
+      135 -    items: (typeof this.data)[K],
+      156 +    // eslint-disable-next-line @typescript-eslint/no-explicit
+          +-any
+      157 +    items: any[],
+      158    ): void {
+      137 -    (this.data[kind] as typeof items) = items;
+      159 +    this.data[kind] = items;
+      160      this.scheduleFlush();
+      161    }
+      162
+     ...
+      167      this.flushPending = true;
+      168      requestAnimationFrame(() => {
+      169        this.flushPending = false;
+      148 -      this.flushMarkers();
+      149 -      this.flushPaths();
+      170 +      this.flushPoints();
+      171        this.flushRings();
+      172 +      this.flushPaths();
+      173      });
+      174    }
+      175
+      154 -  private flushMarkers(): void {
+      176 +  private flushPoints(): void {
+      177      if (!this.globe) return;
+      156 -    const markers: GlobeMarker[] = [];
+      178 +    const points: GlobePoint[] = [];
+      179
+      158 -    if (this.layers.satellites) markers.push(...this.data.sate
+          -llites);
+      159 -    if (this.layers.earthquakes) markers.push(...this.data.ear
+          -thquakes);
+      160 -    if (this.layers.wildfires) markers.push(...this.data.wildf
+          -ires);
+      161 -    if (this.layers.lightning) markers.push(...this.data.light
+          -ning);
+      162 -    if (this.layers.volcanoes) markers.push(...this.data.volca
+          -noes);
+      163 -    if (this.layers.aurora) markers.push(...this.data.aurora);
+      164 -    if (this.layers.meteors) markers.push(...this.data.meteors
+          -);
+      165 -    if (this.layers.storms) markers.push(...this.data.storms);
+      166 -    if (this.layers.iss) markers.push(...this.data.iss);
+      180 +    const add = (markers: GlobeMarker[]) => {
+      181 +      for (const m of markers) points.push(markerToPoint(m));
+      182 +    };
+      183
+      168 -    // Enforce performance budget — priority: iss > storms > e
+          -arthquakes > rest
+      169 -    const capped = markers.length > PERFORMANCE_BUDGET
+      170 -      ? markers.slice(0, PERFORMANCE_BUDGET)
+      171 -      : markers;
+      184 +    if (this.layers.satellites) add(this.data.satellites);
+      185 +    if (this.layers.earthquakes) add(this.data.earthquakes);
+      186 +    if (this.layers.wildfires) add(this.data.wildfires);
+      187 +    if (this.layers.lightning) add(this.data.lightning);
+      188 +    if (this.layers.volcanoes) add(this.data.volcanoes);
+      189 +    if (this.layers.aurora) add(this.data.aurora);
+      190 +    if (this.layers.meteors) add(this.data.meteors);
+      191 +    if (this.layers.storms) add(this.data.storms);
+      192 +    if (this.layers.iss) add(this.data.iss);
+      193
+      173 -    this.globe.htmlElementsData(capped);
+      174 -  }
+      194 +    const capped = points.length > PERFORMANCE_BUDGET
+      195 +      ? points.slice(0, PERFORMANCE_BUDGET)
+      196 +      : points;
+      197
+      176 -  private flushPaths(): void {
+      177 -    if (!this.globe) return;
+      178 -    const paths: object[] = [];
+      179 -
+      180 -    if (this.layers.satellites) {
+      181 -      for (const s of this.data.satellites) {
+      182 -        if (s.trail.length >= 2) {
+      183 -          paths.push({
+      184 -            coords: s.trail, // [lng, lat, alt] tuples — acces
+          -sors set in init
+      185 -            color: ['rgba(0,212,255,0.0)', 'rgba(0,212,255,0.5
+          -)'],
+      186 -          });
+      187 -        }
+      188 -      }
+      189 -    }
+      190 -
+      191 -    if (this.layers.iss && this.data.iss.length > 0) {
+      192 -      const iss = this.data.iss[0];
+      193 -      if (iss.trail.length >= 2) {
+      194 -        paths.push({
+      195 -          coords: iss.trail,
+      196 -          color: ['rgba(255,255,255,0.0)', 'rgba(255,255,255,0
+          -.9)'],
+      197 -        });
+      198 -      }
+      199 -    }
+      200 -
+      201 -    this.globe.pathsData(paths);
+      198 +    this.globe.pointsData(capped);
+      199    }
+      200
+      201    private flushRings(): void {
+     ...
+      203      const rings: object[] = [];
+      204
+      205      if (this.layers.earthquakes) {
+      209 -      for (const eq of this.data.earthquakes) {
+      206 +      for (const m of this.data.earthquakes) {
+      207 +        const eq = m as EarthquakeMarker;
+      208          rings.push({
+      209            lat: eq._lat,
+      210            lng: eq._lng,
+      211            radius: Math.max(1, eq.magnitude * 1.5),
+      214 -          color: (t: number) => `rgba(255,140,0,${1 - t})`,
+      212 +          color: (t: number) => `rgba(255,140,0,${(1 - t) * 0.
+          +8})`,
+      213          });
+      214        }
+      215      }
+      216
+      217 +    if (this.layers.storms) {
+      218 +      for (const m of this.data.storms) {
+      219 +        rings.push({
+      220 +          lat: m._lat,
+      221 +          lng: m._lng,
+      222 +          radius: 3,
+      223 +          color: (t: number) => `rgba(170,136,255,${(1 - t) *
+          +0.6})`,
+      224 +        });
+      225 +      }
+      226 +    }
+      227 +
+      228      this.globe.ringsData(rings);
+      229    }
+      230
+      222 -  private markerAlt(m: GlobeMarker): number {
+      223 -    if (m._kind === 'satellite') return m.alt / 6371;
+      224 -    if (m._kind === 'iss') return m.alt / 6371;
+      225 -    return 0.005;
+      226 -  }
+      231 +  private flushPaths(): void {
+      232 +    if (!this.globe) return;
+      233 +    const paths: object[] = [];
+      234
+      228 -  private renderMarker(m: GlobeMarker): HTMLElement {
+      229 -    const el = document.createElement('div');
+      230 -    el.style.cssText = 'pointer-events: auto; cursor: pointer;
+          - transform: translate(-50%,-50%)';
+      231 -    el.addEventListener('click', (e) => {
+      232 -      e.stopPropagation();
+      233 -      this.onMarkerClick?.(m, e.clientX, e.clientY);
+      234 -    });
+      235 +    if (this.layers.satellites) {
+      236 +      for (const m of this.data.satellites) {
+      237 +        const s = m as import('@/types').SatelliteMarker;
+      238 +        if (s.trail.length >= 2) {
+      239 +          paths.push({ coords: s.trail, color: ['rgba(0,212,25
+          +5,0)', 'rgba(0,212,255,0.5)'] });
+      240 +        }
+      241 +      }
+      242 +    }
+      243
+      236 -    switch (m._kind) {
+      237 -      case 'satellite':
+      238 -        return this.mkSatellite(el, m);
+      239 -      case 'earthquake':
+      240 -        return this.mkEarthquake(el, m);
+      241 -      case 'wildfire':
+      242 -        return this.mkWildfire(el, m);
+      243 -      case 'lightning':
+      244 -        return this.mkLightning(el, m);
+      245 -      case 'volcano':
+      246 -        return this.mkVolcano(el, m);
+      247 -      case 'aurora':
+      248 -        return this.mkAurora(el, m);
+      249 -      case 'meteor':
+      250 -        return this.mkMeteor(el, m);
+      251 -      case 'storm':
+      252 -        return this.mkStorm(el, m);
+      253 -      case 'iss':
+      254 -        return this.mkIss(el, m);
+      244 +    if (this.layers.iss) {
+      245 +      for (const m of this.data.iss) {
+      246 +        const iss = m as import('@/types').IssMarker;
+      247 +        if (iss.trail.length >= 2) {
+      248 +          paths.push({ coords: iss.trail, color: ['rgba(255,25
+          +5,255,0)', 'rgba(255,255,255,0.9)'] });
+      249 +        }
+      250 +      }
+      251      }
+      256 -  }
+      252
+      258 -  private mkSatellite(el: HTMLElement, _m: SatelliteMarker): H
+          -TMLElement {
+      259 -    el.style.cssText += '; width:4px; height:4px; border-radiu
+          -s:50%; background:#00d4ff; box-shadow:0 0 4px #00d4ff';
+      260 -    return el;
+      253 +    this.globe.pathsData(paths);
+      254    }
+      255
+      263 -  private mkEarthquake(el: HTMLElement, m: EarthquakeMarker):
+          -HTMLElement {
+      264 -    const size = Math.max(6, m.magnitude * 4);
+      265 -    const alpha = Math.min(1, 0.4 + m.magnitude * 0.08);
+      266 -    el.style.cssText += `; width:${size}px; height:${size}px;
+          -border-radius:50%; background:rgba(255,140,0,${alpha}); box-sh
+          -adow:0 0 ${size}px rgba(255,140,0,0.6); animation:pulse 2s eas
+          -e-out infinite`;
+      267 -    return el;
+      268 -  }
+      269 -
+      270 -  private mkWildfire(el: HTMLElement, m: WildfireMarker): HTML
+          -Element {
+      271 -    const size = Math.max(4, Math.min(12, m.frp / 50));
+      272 -    el.style.cssText += `; width:${size}px; height:${size}px;
+          -border-radius:50%; background:rgba(255,50,0,0.8); box-shadow:0
+          - 0 ${size * 2}px rgba(255,100,0,0.7)`;
+      273 -    return el;
+      274 -  }
+      275 -
+      276 -  private mkLightning(el: HTMLElement, _m: LightningMarker): H
+          -TMLElement {
+      277 -    el.innerHTML = '⚡';
+      278 -    el.style.cssText += '; font-size:10px; animation:flash 0.5
+          -s ease-out forwards';
+      279 -    return el;
+      280 -  }
+      281 -
+      282 -  private mkVolcano(el: HTMLElement, m: VolcanoMarker): HTMLEl
+          -ement {
+      283 -    const colors: Record<string, string> = {
+      284 -      red: '#ff0000',
+      285 -      orange: '#ff4500',
+      286 -      yellow: '#ffcc00',
+      287 -      green: '#00cc44',
+      288 -      unknown: '#888888',
+      289 -    };
+      290 -    const color = colors[m.alertLevel] ?? '#888888';
+      291 -    el.style.cssText += `; width:10px; height:10px; border-rad
+          -ius:50%; background:${color}; box-shadow:0 0 10px ${color}; an
+          -imation:pulse 3s ease-in-out infinite`;
+      292 -    return el;
+      293 -  }
+      294 -
+      295 -  private mkAurora(el: HTMLElement, m: AuroraMarker): HTMLElem
+          -ent {
+      296 -    const alpha = m.probability / 100;
+      297 -    const size = 8;
+      298 -    el.style.cssText += `; width:${size}px; height:${size}px;
+          -border-radius:50%; background:rgba(0,255,136,${alpha * 0.7});
+          -box-shadow:0 0 12px rgba(0,255,136,${alpha})`;
+      299 -    return el;
+      300 -  }
+      301 -
+      302 -  private mkMeteor(el: HTMLElement, _m: MeteorMarker): HTMLEle
+          -ment {
+      303 -    el.innerHTML = '✦';
+      304 -    el.style.cssText += '; font-size:12px; color:#ffcc44; text
+          --shadow:0 0 6px #ffcc44';
+      305 -    return el;
+      306 -  }
+      307 -
+      308 -  private mkStorm(el: HTMLElement, m: StormMarker): HTMLElemen
+          -t {
+      309 -    const catColors = ['#aaaaff', '#ffaa00', '#ff6600', '#ff33
+          -00', '#cc0000', '#880000'];
+      310 -    const color = catColors[Math.min(m.category, 5)];
+      311 -    const size = 14 + m.category * 4;
+      312 -    el.style.cssText += `; width:${size}px; height:${size}px;
+          -border-radius:50%; border:2px solid ${color}; background:rgba(
+          -0,0,0,0.2); box-shadow:0 0 ${size}px ${color}; animation:spin
+          -4s linear infinite`;
+      313 -    return el;
+      314 -  }
+      315 -
+      316 -  private mkIss(el: HTMLElement, _m: IssMarker): HTMLElement {
+      317 -    el.innerHTML = '🚀';
+      318 -    el.style.cssText += '; font-size:18px; filter:drop-shadow(
+          -0 0 8px #fff) drop-shadow(0 0 16px #88ccff)';
+      319 -    return el;
+      320 -  }
+      321 -
+      256    private pauseRotate(): void {
+      257      if (this.globe) this.globe.controls().autoRotate = false;
+      258      if (this.idleTimer !== null) clearTimeout(this.idleTimer);
+     ...
+      262    }
+      263  }
+      264
+      331 -// ─── CSS Animations (injected once) ────────────────────────
+          -────────────────
+      265 +// ─── CSS Animations ────────────────────────────────────────
+          +───────────────────
+      266
+      267  const style = document.createElement('style');
+      268  style.textContent = `
+      335 -  @keyframes pulse {
+      336 -    0%   { transform: translate(-50%,-50%) scale(1);   opacity
+          -: 1; }
+      337 -    70%  { transform: translate(-50%,-50%) scale(2.2); opacity
+          -: 0; }
+      338 -    100% { transform: translate(-50%,-50%) scale(1);   opacity
+          -: 0; }
+      339 -  }
+      340 -  @keyframes flash {
+      341 -    0%   { opacity: 1; transform: translate(-50%,-50%) scale(1
+          -.5); }
+      342 -    100% { opacity: 0; transform: translate(-50%,-50%) scale(0
+          -.5); }
+      343 -  }
+      344 -  @keyframes spin {
+      345 -    from { transform: translate(-50%,-50%) rotate(0deg); }
+      346 -    to   { transform: translate(-50%,-50%) rotate(360deg); }
+      347 -  }
+      269 +  /* Globe.gl point tooltip override */
+      270 +  .globe-tooltip { display: none !important; }
+      271  `;
+      272  document.head.appendChild(style);
+
+● Also clean up types.ts — remove the unused HTML marker types that were only
+  needed for renderMarker:
+
+● Bash(cd "C:\Users\simon\Downloads\omnipresences_grok" && npx tsc --noEmit
+      2>&1)
+  ⎿  (No output)
+  ⎿  (timeout 20s)
+
+● Clean. Reload and test:
+
+● Bash(sleep 7 && echo done)
+  ⎿  done
+  ⎿  (timeout 12s)
+
+● No errors, toggles working, loading hidden. Pixel read might be stale
+  (preserveDrawingBuffer=false). Let me screenshot:
+
+✶ Running SessionStart hooks…… (15m 3s · ↑ 8.9k tokens · thought for 4s)
+  ⎿  Tip: Working with HTML/CSS? Install the frontend-design plugin:
+     /plugin install frontend-design@claude-plugins-official
+
+────────────────────────────────────────────────────────────────────────────────
+> 
+───────────────────────────────────────────────
