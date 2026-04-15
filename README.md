@@ -4,7 +4,7 @@ A full-screen 3D globe that visualises nine live planetary data layers in real t
 
 No backend. No API keys. Runs entirely in the browser.
 
-https://github.com/user-attachments/assets/demo.mp4
+https://github.com/user-attachments/assets/932de4eb-0950-4959-be97-21906bfd639f
 
 > Inspired by [WorldMonitor](https://github.com/koala73/worldmonitor) — the globe architecture, discriminated union marker system, and smart poll loop patterns are modelled on that project.
 
