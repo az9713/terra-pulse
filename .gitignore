@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+.env
+.ignore/
+docs/session_transcript.txt
